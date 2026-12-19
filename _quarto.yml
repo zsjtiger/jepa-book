@@ -10,6 +10,7 @@ book:
   author: "Tiger（许奎）"
   date: "2026-12-19"
   repo-url: https://github.com/zsjtiger/jepa-book
+  site-url: https://zsjtiger.github.io/jepa-book
   chapters:
     - index.qmd
     - chapters/00_preface.qmd
