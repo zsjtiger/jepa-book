@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 4-3</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">单步训练迭代中的前向、反向与 EMA 同步时序</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">EMA 动量更新必须严格在 optimizer.step() 完成参数更新之后执行，确保目标分支平滑稳定。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="440" y="144" width="320" height="32" rx="16.0" fill="#f8fafc" stroke="#1f2937" stroke-width="1"/><text x="600.0" y="164.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#1f2937">Step t 开始（单次分布式训练迭代）</text>
+<line x1="600" y1="176" x2="600" y2="206" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+<g filter="url(#shadow-sm)">
+<rect x="70" y="212" width="320" height="142" rx="12" fill="#ffffff" stroke="#2563eb" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="70" y="212" width="320" height="6" rx="3" fill="#2563eb"/>
+<g transform="translate(84,228) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#2563eb" fill-opacity="0.11"/><polygon points="5.5,6.5 22.5,6.5 16.5,14.5 16.5,21.5 11.5,21.5 11.5,14.5" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round"/><line x1="8" y1="10" x2="20" y2="10" stroke="#2563eb" stroke-width="1.3" opacity="0.6"/></g>
+<text x="118" y="244" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#2563eb">1. 前向传播</text>
+<text x="86" y="270.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">在线编码器 f_θ(x) + 预测器 g_φ</text>
+<text x="86" y="292.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">目标编码器包裹在 no_grad()</text>
+</g>
+<line x1="390" y1="283" x2="434" y2="283" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arrow-blue)"/>
+<g filter="url(#shadow-sm)">
+<rect x="440" y="212" width="320" height="142" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="440" y="212" width="320" height="6" rx="3" fill="#7c3aed"/>
+<g transform="translate(454,228) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#7c3aed" fill-opacity="0.11"/><path d="M4 14 Q7 7, 10 14 T16 14 T22 14" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/></g>
+<text x="488" y="244" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#7c3aed">2. 反向传播</text>
+<text x="456" y="270.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">loss.backward() 执行梯度回传</text>
+<text x="456" y="292.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">DDP 钩子自动 AllReduce 平均</text>
+</g>
+<line x1="760" y1="283" x2="804" y2="283" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#arrow-purple)"/>
+<g filter="url(#shadow-sm)">
+<rect x="810" y="212" width="320" height="142" rx="12" fill="#ffffff" stroke="#0d9488" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="810" y="212" width="320" height="6" rx="3" fill="#0d9488"/>
+<g transform="translate(824,228) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#0d9488" fill-opacity="0.11"/><polygon points="14,5 23,10 14,15 5,10" fill="#0d9488" opacity="0.25" stroke="#0d9488" stroke-width="1.7" stroke-linejoin="round"/><polyline points="5,14.5 14,19.5 23,14.5" fill="none" stroke="#0d9488" stroke-width="1.7" stroke-linejoin="round"/><polyline points="5,18.5 14,23.5 23,18.5" fill="none" stroke="#0d9488" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="858" y="244" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#0d9488">3. 梯度累积</text>
+<text x="826" y="270.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">若启用 Gradient Accumulation</text>
+<text x="826" y="292.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">仅满 K 个 micro-batch 放行</text>
+</g>
+<line x1="970" y1="354" x2="970" y2="430" stroke="#0d9488" stroke-width="2.6" marker-end="url(#arrow-teal)"/><text x="970.0" y="392.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#0d9488">累积完成</text>
+<g filter="url(#shadow-sm)">
+<rect x="810" y="436" width="320" height="142" rx="12" fill="#ffffff" stroke="#ea580c" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="810" y="436" width="320" height="6" rx="3" fill="#ea580c"/>
+<g transform="translate(824,452) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#ea580c" fill-opacity="0.11"/><circle cx="14" cy="14" r="4" fill="none" stroke="#ea580c" stroke-width="1.8"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="3.2 2.7"/></g>
+<text x="858" y="468" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#ea580c">4. 优化器更新</text>
+<text x="826" y="494.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">clip_grad_norm_ 梯度裁剪</text>
+<text x="826" y="516.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">optimizer.step(): θ_{t−1} → θ_t</text>
+</g>
+<line x1="810" y1="507" x2="766" y2="507" stroke="#ea580c" stroke-width="2.6" marker-end="url(#arrow-orange)"/>
+<g filter="url(#shadow-sm)">
+<rect x="440" y="436" width="320" height="142" rx="12" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="440" y="436" width="320" height="6" rx="3" fill="#16a34a"/>
+<g transform="translate(454,452) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><path d="M14 5 L22 8.2 V14 C22 18.8 18 21.8 14 23 C10 21.8 6 18.8 6 14 V8.2 Z" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.2 14 L13 16.8 L18 11.2" fill="none" stroke="#16a34a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="488" y="468" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#16a34a">5. EMA 同步</text>
+<text x="456" y="494.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">在 step() 之后立即更新</text>
+<text x="456" y="516.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">θ̄_t ← m_t θ̄_{t−1} + (1−m_t) θ_t</text>
+</g>
+<line x1="440" y1="507" x2="396" y2="507" stroke="#16a34a" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+<g filter="url(#shadow-sm)">
+<rect x="70" y="436" width="320" height="142" rx="12" fill="#ffffff" stroke="#d97706" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="70" y="436" width="320" height="6" rx="3" fill="#d97706"/>
+<g transform="translate(84,452) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#d97706" fill-opacity="0.11"/><polygon points="15.5,4.5 7,15.5 13.5,15.5 12,23.5 21,12.5 14.5,12.5" fill="#d97706" opacity="0.22" stroke="#d97706" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="118" y="468" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#d97706">6. 清空梯度</text>
+<text x="86" y="494.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">zero_grad(set_to_none=True)</text>
+<text x="86" y="516.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">进入下一步迭代 Step t+1</text>
+</g>
+<path d="M 230 578 L 230 638 L 970 638 L 970 600" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrow-amber)"/>
+<rect x="460" y="622" width="280" height="30" rx="15.0" fill="#f0fdf4" stroke="#16a34a" stroke-width="1"/><text x="600.0" y="641.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#16a34a">循环进入 Step t+1（θ̄ 始终滞后于 θ）</text>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第二部分 JEPA 的核心设计 · 第 4 章 联合嵌入架构</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">4-3</text>
+  </g>
+</svg>

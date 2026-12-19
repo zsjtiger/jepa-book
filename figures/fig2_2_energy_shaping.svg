@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 2-2</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">对比式能量塑形与正则化/架构式能量塑形的几何对照</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">对比学习需在高维空间逐点推高负样本；JEPA 通过容量与架构约束直接锁住低能量体积。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="40" y="140" width="540" height="560" rx="15" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/><rect x="62" y="126" width="272" height="28" rx="14" fill="#dc2626" filter="url(#shadow-sm)"/><text x="198.0" y="145" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">(A) 对比方法：外部逐点“打桩”推高</text>
+<rect x="70" y="182" width="480" height="310" rx="12" fill="#ffffff" stroke="#d9dee7"/>
+<line x1="102" y1="448" x2="102" y2="206" stroke="#1f2937" stroke-width="2.2" marker-end="url(#arrow-dark)"/>
+<line x1="102" y1="448" x2="526" y2="448" stroke="#1f2937" stroke-width="2.2" marker-end="url(#arrow-dark)"/>
+<text x="114" y="218" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#1f2937">能量 E</text>
+<text x="415" y="476" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#64748b">高维表征空间 ℝ<tspan dy="-4" font-size="9">d</tspan><tspan dy="4">&#8203;</tspan></text>
+<path d="M 122 396 C 148 396, 158 265, 180 265 C 202 265, 212 392, 232 392 C 252 392, 260 280, 280 280 C 296 280, 302 426, 326 426 C 350 426, 360 270, 382 270 C 402 270, 412 398, 434 398 C 456 398, 466 268, 488 268 C 504 268, 512 378, 520 398" fill="none" stroke="#dc2626" stroke-width="3"/>
+<circle cx="180" cy="265" r="6" fill="#dc2626"/>
+<line x1="180" y1="294" x2="180" y2="274" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+<circle cx="280" cy="280" r="6" fill="#dc2626"/>
+<line x1="280" y1="309" x2="280" y2="289" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+<circle cx="382" cy="270" r="6" fill="#dc2626"/>
+<line x1="382" y1="299" x2="382" y2="279" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+<circle cx="488" cy="268" r="6" fill="#dc2626"/>
+<line x1="488" y1="297" x2="488" y2="277" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+<circle cx="326" cy="426" r="7.5" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+<text x="326" y="466" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" font-weight="700" fill="#16a34a">数据低谷</text>
+<rect x="136" y="224" width="174" height="24" rx="12.0" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/><text x="223.0" y="240.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">负样本逐点推高</text>
+<g filter="url(#shadow-sm)">
+<rect x="70" y="516" width="480" height="156" rx="12" fill="#ffffff" stroke="#dc2626" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="70" y="516" width="480" height="6" rx="3" fill="#dc2626"/>
+<g transform="translate(84,532) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#dc2626" fill-opacity="0.11"/><path d="M4 14 L7.5 6.5 L11.5 21 L15.5 6 L19.5 21.5 L24 14" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="118" y="548" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#dc2626">几何瓶颈：维度诅咒导致“漏风坍塌”</text>
+<text x="86" y="574.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="400" fill="#1f2937">• 在 d 维空间封堵 2^d 个正交方向</text>
+<text x="86" y="596.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#dc2626">• 所需负样本数量随表征维度 d 指数膨胀</text>
+<text x="86" y="618.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="400" fill="#64748b">• 任何未覆盖方向都将出现低能“漏孔”</text>
+<text x="86" y="640.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="400" fill="#64748b">• 依赖超大 batch size 或巨型动量队列</text>
+</g>
+<rect x="620" y="140" width="540" height="560" rx="15" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/><rect x="642" y="126" width="380" height="28" rx="14" fill="#16a34a" filter="url(#shadow-sm)"/><text x="832.0" y="145" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">(B) 正则化 / 架构方法 (JEPA)：限制体积容量</text>
+<rect x="650" y="182" width="480" height="310" rx="12" fill="#ffffff" stroke="#d9dee7"/>
+<line x1="682" y1="448" x2="682" y2="206" stroke="#1f2937" stroke-width="2.2" marker-end="url(#arrow-dark)"/>
+<line x1="682" y1="448" x2="1106" y2="448" stroke="#1f2937" stroke-width="2.2" marker-end="url(#arrow-dark)"/>
+<text x="694" y="218" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#1f2937">能量 E</text>
+<text x="995" y="476" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#64748b">高维表征空间 ℝ<tspan dy="-4" font-size="9">d</tspan><tspan dy="4">&#8203;</tspan></text>
+<path d="M 718 228 Q 768 426, 896 426 Q 1024 426, 1074 228 L 1074 448 L 718 448 Z" fill="#dcfce7" opacity="0.4"/>
+<path d="M 718 228 Q 768 426, 896 426 Q 1024 426, 1074 228" fill="none" stroke="#16a34a" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="896" cy="426" r="8" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+<text x="896" y="466" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" font-weight="700" fill="#16a34a">低谷（健康数据流形）</text>
+<line x1="730" y1="320" x2="810" y2="320" stroke="#0d9488" stroke-width="2.0" stroke-dasharray="6 4" marker-end="url(#arrow-teal)"/>
+<line x1="1062" y1="320" x2="982" y2="320" stroke="#0d9488" stroke-width="2.0" stroke-dasharray="6 4" marker-end="url(#arrow-teal)"/>
+<rect x="772" y="260" width="248" height="28" rx="14.0" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/><text x="896.0" y="278.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#0d9488">信息容量 / 方差 / 架构约束</text>
+<text x="896" y="308" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">物理上禁止能量曲面大面积贴地</text>
+<g filter="url(#shadow-sm)">
+<rect x="650" y="516" width="480" height="156" rx="12" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="650" y="516" width="480" height="6" rx="3" fill="#16a34a"/>
+<g transform="translate(664,532) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><path d="M14 5 L22 8.2 V14 C22 18.8 18 21.8 14 23 C10 21.8 6 18.8 6 14 V8.2 Z" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.2 14 L13 16.8 L18 11.2" fill="none" stroke="#16a34a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="698" y="548" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#16a34a">核心优势：无需外部大海捞针式负采样</text>
+<text x="666" y="574.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="400" fill="#1f2937">• 直接限制低能量区域的“体积”容量</text>
+<text x="666" y="596.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#16a34a">• 非数据区域随约束自然抬高形成陡壁</text>
+<text x="666" y="618.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="400" fill="#64748b">• 摆脱大批量负样本与假负样本冲突</text>
+<text x="666" y="640.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="400" fill="#64748b">• 适合高维连续图像、视频与机器人控制</text>
+</g>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第一部分 背景与动机 · 第 2 章 能量模型与预测的统一视角</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">2-2</text>
+  </g>
+</svg>

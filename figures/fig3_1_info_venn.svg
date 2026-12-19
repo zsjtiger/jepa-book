@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 3-1</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">熵、条件熵与互信息的几何关系</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">联合熵 H(x, y) 无损划分为输入特有信息 H(x|y)、可预测共享信息 I(x; y) 与未来噪声 H(y|x)。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="60" y="132" width="1080" height="430" rx="16" fill="#f8fafc" stroke="#d9dee7" stroke-width="1.2"/>
+<rect x="470" y="152" width="260" height="32" rx="16.0" fill="#ffffff" stroke="#1f2937" stroke-width="1"/><text x="600.0" y="172.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#1f2937">联合熵  H(x, y)</text>
+<rect x="130" y="218" width="320" height="218" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="448" y="218" width="304" height="218" rx="0" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+<rect x="750" y="218" width="320" height="218" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+<g transform="translate(274,240) scale(1.143)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#2563eb" fill-opacity="0.11"/><polygon points="5.5,6.5 22.5,6.5 16.5,14.5 16.5,21.5 11.5,21.5 11.5,14.5" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round"/><line x1="8" y1="10" x2="20" y2="10" stroke="#2563eb" stroke-width="1.3" opacity="0.6"/></g>
+<text x="290" y="308" text-anchor="middle" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="22" font-weight="700" fill="#2563eb">H(x | y)</text>
+<text x="290" y="340" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1f2937">仅属于 x 的信息</text>
+<text x="290" y="366" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">与目标 y 无关的输入冗余/干扰</text>
+<g transform="translate(584,240) scale(1.143)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><circle cx="14" cy="14" r="8" fill="none" stroke="#16a34a" stroke-width="1.8"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="#16a34a" stroke-width="1.3" opacity="0.6"/><circle cx="14" cy="14" r="2.2" fill="#16a34a"/></g>
+<text x="600" y="308" text-anchor="middle" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="22" font-weight="700" fill="#16a34a">I(x; y)</text>
+<text x="600" y="340" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#16a34a">共享信息（可预测）</text>
+<text x="600" y="366" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">JEPA 期望捕获的跨时空规律</text>
+<g transform="translate(894,240) scale(1.143)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#d97706" fill-opacity="0.11"/><circle cx="14" cy="14" r="8" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="10.8" cy="11.8" r="1.6" fill="#d97706"/><circle cx="17.2" cy="16.2" r="1.6" fill="#d97706"/><circle cx="16.2" cy="10.8" r="1.4" fill="#d97706" opacity="0.7"/></g>
+<text x="910" y="308" text-anchor="middle" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="22" font-weight="700" fill="#d97706">H(y | x)</text>
+<text x="910" y="340" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1f2937">仅属于 y 的信息</text>
+<text x="910" y="366" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">不可预测的随机噪声 / 遮挡变化</text>
+<line x1="136" y1="468" x2="744" y2="468" stroke="#2563eb" stroke-width="3"/>
+<line x1="136" y1="458" x2="136" y2="478" stroke="#2563eb" stroke-width="3"/>
+<line x1="744" y1="458" x2="744" y2="478" stroke="#2563eb" stroke-width="3"/>
+<rect x="345" y="480" width="190" height="28" rx="14.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/><text x="440.0" y="498.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#2563eb">H(x) = H(x|y) + I(x;y)</text>
+<line x1="456" y1="520" x2="1064" y2="520" stroke="#0d9488" stroke-width="3"/>
+<line x1="456" y1="510" x2="456" y2="530" stroke="#0d9488" stroke-width="3"/>
+<line x1="1064" y1="510" x2="1064" y2="530" stroke="#0d9488" stroke-width="3"/>
+<rect x="665" y="526" width="190" height="28" rx="14.0" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/><text x="760.0" y="544.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#0d9488">H(y) = I(x;y) + H(y|x)</text>
+<g filter="url(#shadow-sm)">
+<rect x="60" y="588" width="344" height="128" rx="12" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="60" y="588" width="344" height="6" rx="3" fill="#16a34a"/>
+<g transform="translate(74,604) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><circle cx="14" cy="14" r="8" fill="#16a34a" opacity="0.16" stroke="#16a34a" stroke-width="1.8"/><path d="M10 14 L12.8 16.8 L18.2 11.2" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="108" y="620" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#16a34a">恒等式 1：互信息对称性</text>
+<text x="76" y="646.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">I(x; y) = H(x) − H(x | y)</text>
+<text x="76" y="666.7" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">       = H(y) − H(y | x)</text>
+<text x="76" y="687.3" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="400" fill="#64748b">衡量知道 x 后对 y 不确定性的消除量</text>
+</g>
+<g filter="url(#shadow-sm)">
+<rect x="428" y="588" width="344" height="128" rx="12" fill="#ffffff" stroke="#2563eb" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="428" y="588" width="344" height="6" rx="3" fill="#2563eb"/>
+<g transform="translate(442,604) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#2563eb" fill-opacity="0.11"/><polygon points="14,5 23,10 14,15 5,10" fill="#2563eb" opacity="0.25" stroke="#2563eb" stroke-width="1.7" stroke-linejoin="round"/><polyline points="5,14.5 14,19.5 23,14.5" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linejoin="round"/><polyline points="5,18.5 14,23.5 23,18.5" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="476" y="620" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#2563eb">恒等式 2：联合熵分解</text>
+<text x="444" y="646.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">H(x, y) = H(x | y) + I(x; y) + H(y | x)</text>
+<text x="444" y="666.7" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">        = H(x) + H(y) − I(x; y)</text>
+<text x="444" y="687.3" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="400" fill="#64748b">重叠部分即两者的最大共享结构</text>
+</g>
+<g filter="url(#shadow-sm)">
+<rect x="796" y="588" width="344" height="128" rx="12" fill="#ffffff" stroke="#0d9488" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="796" y="588" width="344" height="6" rx="3" fill="#0d9488"/>
+<g transform="translate(810,604) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#0d9488" fill-opacity="0.11"/><circle cx="14" cy="14" r="8" fill="none" stroke="#0d9488" stroke-width="1.8"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="#0d9488" stroke-width="1.3" opacity="0.6"/><circle cx="14" cy="14" r="2.2" fill="#0d9488"/></g>
+<text x="844" y="620" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#0d9488">恒等式 3：JEPA 信息目标</text>
+<text x="812" y="646.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">最大化 I(s_x; s_y)，压缩 H(s_y | s_x)</text>
+<text x="812" y="666.7" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">同时防止 H(s_y) → 0（避免坍塌）</text>
+<text x="812" y="687.3" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="400" fill="#64748b">仅保留跨时空可预测的最小充分统计</text>
+</g>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第一部分 背景与动机 · 第 3 章 数学基础与符号体系</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">3-1</text>
+  </g>
+</svg>

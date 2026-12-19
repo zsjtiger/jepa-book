@@ -1,0 +1,94 @@
+# 附录C 延伸阅读与开源资源
+
+本附录整理了深入研究联合嵌入预测架构（JEPA）与世界模型的核心原始文献、官方开源代码库与预训练权重获取方式，以及系统性延伸综述与教程，供科研人员、研究生与一线算法工程师按需检索。
+
+---
+
+## C.1 核心论文列表与阅读顺序建议
+
+由于 JEPA 横跨能量模型、非对比自监督学习、视觉 Transformer 以及具身控制四大脉络，直接按时间倒序阅读最新论文往往会遗漏关键动机。建议按以下**四个递进阶段**精读原始文献：
+
+### 第一阶段：思想源头与理论奠基（先立宏观框架）
+1. **LeCun, Y. (2022). *A Path Towards Autonomous Machine Intelligence (Version 0.9.2)*. OpenReview.**
+   - 链接：[https://openreview.net/pdf?id=BZ5a1r-kVsf](https://openreview.net/pdf?id=BZ5a1r-kVsf)
+   - 阅读要点：全书思想总纲。重点精读第 2、3 节的六模块自主智能架构、能量模型视角，以及第 4 节首次正式提出的 JEPA 与层级化 H-JEPA 构想。
+2. **LeCun, Y., Chopra, S., Hadsell, R., Ranzato, M., & Huang, F. (2006). *A Tutorial on Energy-Based Learning*. Predicting Structured Data.**
+   - 阅读要点：理解第 2 章能量函数、自由能、配分函数困难与对比/正则两类防坍塌架构的经典教科书级文献。
+
+### 第二阶段：防坍塌动力学与非对比自监督基石（夯实数学与直觉）
+3. **Grill, J.-B., et al. (2020). *Bootstrap Your Own Latent (BYOL): A New Approach to Self-Supervised Learning*. NeurIPS 2020.**
+   - 阅读要点：首次展示“在线编码器 + 预测器 + EMA 目标编码器”无需负样本即可避免坍塌的标志性工作。
+4. **Chen, X., & He, K. (2021). *Exploring Simple Siamese Representation Learning (SimSiam)*. CVPR 2021.**
+   - 阅读要点：通过精妙消融定位出“停止梯度 + 预测器”的最小防坍塌核心，并提出交替优化（EM）解释。
+5. **Tian, Y., Chen, X., & Ganguli, S. (2021). *Understanding Self-Supervised Learning Dynamics without Contrastive Pairs (DirectPred)*. ICML 2021.**
+   - 阅读要点：第 5 章 5.3.3 节隐式动力学方程的原始推导来源，清晰解释了预测器特征空间对齐与权重衰减的阈值机制。
+6. **Bardes, A., Ponce, J., & LeCun, Y. (2022). *VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning*. ICLR 2022.**
+   - 阅读要点：显式防坍塌正则项（方差铰链 + 非对角协方差惩罚）的标准范式。
+7. **He, K., et al. (2022). *Masked Autoencoders Are Scalable Vision Learners (MAE)*. CVPR 2022.** & **Caron, M., et al. (2021). *Emerging Properties in Self-Supervised Vision Transformers (DINO)*. ICCV 2021.**
+   - 阅读要点：作为理解 JEPA 的最佳参照系，重点对照 MAE 的像素重建稀疏加速与 DINO 的多视图自蒸馏机制。
+
+### 第三阶段：JEPA 家族核心里程碑（从图像到百万小时视频）
+8. **Assran, M., et al. (2023). *Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture (I-JEPA)*. CVPR 2023.**
+   - 链接：[https://arxiv.org/html/2301.08243](https://arxiv.org/html/2301.08243)
+   - 阅读要点：重点研读多块非对称掩码策略、窄瓶颈预测器消融、RCDM 条件扩散可视化探针与低样本算力效率对比。
+9. **Bardes, A., et al. (2024). *Revisiting Feature Prediction for Learning Visual Representations from Video (V-JEPA)*. TMLR / arXiv:2404.08471.**
+   - 阅读要点：重点关注三维管块化、短程+长程时空柱状掩码（约 90% 掩码率）、L1 表征损失以及“冻结编码器 + 注意力探针”评测范式。
+10. **Assran, M., et al. (2025). *V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning*. arXiv:2506.09985.**
+    - 链接：[https://arxiv.org/html/2506.09985v1](https://arxiv.org/html/2506.09985v1)
+    - 阅读要点：重点关注 VM22M 视频数据策展缩放、ViT-g 十亿参数 WSD 训练配方、与 8B 语言模型的 VideoQA 对齐，以及仅用 62 小时 DROID 数据实现零样本 Franka 机械臂操控的 **V-JEPA 2-AC**。
+
+### 第四阶段：直观物理常识评测与前沿具身扩展
+11. **Garrido, Q., et al. (2025). *Intuitive Physics Understanding Emerges from Self-Supervised Pretraining on Natural Videos*.** & **Bordes, F., et al. (2025). *IntPhys 2: Benchmarking Intuitive Physics Understanding in Complex Synthetic Environments*. arXiv:2506.09849.**
+    - 链接：[https://arxiv.org/html/2506.09849v1](https://arxiv.org/html/2506.09849v1)
+    - 阅读要点：深入理解零样本违背预期（VoE）隐空间惊奇度评测协议，以及初代 IntPhys（$98.30\%$）与 IntPhys 2（$57.51\%$）之间暴露的长遮挡记忆鸿沟。
+12. **跨模态与机器人前沿扩展**：关注社区将 JEPA 推广至三维点云（Point-JEPA）、音频频谱（A-JEPA）、图结构、脑电生理信号（Signal-JEPA）以及十亿级机器人潜空间世界模型缩放（如 RoboJEPA）的最新进展。
+
+---
+
+## C.2 代码库与预训练模型的获取方式
+
+Meta FAIR 官方开源了全系列 JEPA 核心代码与预训练检查点（主要采用 MIT / Apache-2.0 / CC-BY-NC 等开源协议，商业部署前请以各仓库最新 `LICENSE` 文件为准）。下表汇总了三大核心官方仓库与代表性预训练权重：
+
+| 项目名称 | 官方 GitHub 代码库 | 涵盖模型与代表性公开权重 | 典型用途 |
+| :--- | :--- | :--- | :--- |
+| **I-JEPA** | [https://github.com/facebookresearch/ijepa](https://github.com/facebookresearch/ijepa) | `ViT-H/14@224` (IN-1K, 300 ep)、`ViT-H/16@448` (IN-1K, 300 ep)、`ViT-H/14` & `ViT-g/16` (IN-22K) | 静态图像通用冻结表征、低样本迁移、局部几何与深度估计 |
+| **V-JEPA** | [https://github.com/facebookresearch/jepa](https://github.com/facebookresearch/jepa) | `ViT-L/16@224`、`ViT-H/16@224`、`ViT-H/16@384`（VideoMix2M 预训练）及配套注意力探针评测脚本 | 视频动作识别、时空定位、少样本视频分类基线 |
+| **V-JEPA 2 / 2-AC / 2.1** | [https://github.com/facebookresearch/vjepa2](https://github.com/facebookresearch/vjepa2) | `vjepa2_vit_large`、`vjepa2_vit_huge`、`vjepa2_vit_giant`、`vjepa2_vit_giant_384`、`vjepa2_ac_vit_giant` 及 `vjepa2_1_vit_*_384` | 百万小时视频通用基座、未来动作预判、VLM 视频问答对齐、零样本机器人潜空间规划 |
+
+### 通过 PyTorch Hub 快速加载 V-JEPA 2 与动作条件化模型
+
+V-JEPA 2 官方仓库支持直接通过 `torch.hub.load` 拉取预处理器、视频编码器以及动作条件化机器人预测器，极大降低了上手门槛（建议在具备 CUDA 的 Linux 环境中运行）：
+
+```python
+import torch
+
+# 1. 加载官方视频预处理器
+processor = torch.hub.load("facebookresearch/vjepa2", "vjepa2_preprocessor")
+
+# 2. 加载冻结通用视频编码器（按需选择 ViT-L / ViT-H / ViT-g）
+encoder_vit_l = torch.hub.load("facebookresearch/vjepa2", "vjepa2_vit_large")
+encoder_vit_g_384 = torch.hub.load("facebookresearch/vjepa2", "vjepa2_vit_giant_384")
+
+# 3. 加载动作条件化机器人世界模型（编码器 + 动作条件化预测器）
+ac_encoder, ac_predictor = torch.hub.load(
+    "facebookresearch/vjepa2", "vjepa2_ac_vit_giant"
+)
+```
+
+此外，I-JEPA 与 V-JEPA 的部分常用主干权重也已同步托管于 Hugging Face Hub，方便与 `transformers` 生态及下游多模态大模型框架快速集成。对于希望在本地单卡或小集群复现训练流程的读者，建议先使用 `facebookresearch/ijepa` 中的标准 ImageNet-1K 配置文件跑通多块掩码与分布式同步，再过渡到 `facebookresearch/vjepa2` 的视频管块解码与多掩码摊销流水线。
+
+---
+
+## C.3 相关综述与教程
+
+对于希望系统补齐理论背景或紧跟世界模型交叉学科进展的读者，推荐结合以下四类高质量综述与公开课程延伸学习：
+
+1. **自监督学习全景 cookbook 与理论综述**：
+   - Balestriero, R., Ibrahim, M., Sobal, V., Morcos, A., Shekhar, S., Goldstein, T., Bordes, F., Bardes, A., Mialon, G., Tian, Y., Schwarzschild, A., Wilson, A. G., Geiping, J., Garrido, Q., Fernandez, P., Bar, A., Pirsiavash, H., LeCun, Y., & Goldblum, M. (2023). *A Cookbook of Self-Supervised Learning*. arXiv:2304.12210.
+   - 推荐理由：由 FAIR 与多位顶尖学者合著的百科全书式自监督指南，从对比学习、信息最大化、聚类蒸馏到 JEPA 与防坍塌谱理论均有详尽的工程配方与数学辨析。
+2. **能量模型（EBM）与深度表征课程**：
+   - 纽约大学（NYU）Yann LeCun 与 Alfredo Canziani 主讲的公开课 ***Deep Learning (DS-GA 1008)***：课程配有完整的能量模型几何图解、潜变量推断与 PyTorch 互动笔记本，是理解本书第 2 章与第 12 章核心直觉的最佳配套视频教程。
+3. **世界模型与具身规划交叉综述**：
+   - 围绕 Model-Based RL（如 Ha & Schmidhuber 2018 *World Models*、Hafner 等 *Dreamer / DreamerV3* 系列、Hansen 等 *TD-MPC / TD-MPC2* 潜空间轨迹优化）的系列文献，与 JEPA 路线形成极具启发性的横向对照——特别是 TD-MPC2 与 V-JEPA 2-AC 在潜空间 MPC/MPPI/CEM 规划思想上的异曲同工之处，值得具身智能方向读者并读。
+4. **物理直觉与认知发展心理学背景**：
+   - Spelke, E. S., et al. (1992) 与 Baillargeon, R. (1991) 关于婴儿核心物理知识（对象永久性、连续性、不可穿透性）的经典认知心理学论文，以及 Lake, B. M., Ullman, T. D., Tenenbaum, J. B., & Gershman, S. J. (2017). *Building Machines That Learn and Think Like People* (*Behavioral and Brain Sciences*)，能帮助研究者跳出纯工程指标，从认知科学第一性原理审视通用世界模型的下一代架构演进。

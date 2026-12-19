@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="manifold-ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Page Background -->
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+
+  <!-- Top accent line -->
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <!-- Caption Block -->
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 1-5</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="23" font-weight="700" fill="#1f2937">自监督学习四代范式的演进脉络</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">JEPA 综合了掩码建模的模态通用性与非对比自蒸馏的表征对齐能力，摆脱像素重建与人工增强。</text>
+  </g>
+
+  <!-- Footer -->
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第一部分 背景与动机 · 第 1 章 为什么要在像素之外预测</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">1-5</text>
+  </g>
+
+  <!-- Left Vertical Timeline Spine -->
+  <g id="timeline-spine">
+    <line x1="94" y1="184" x2="94" y2="660" stroke="#d9dee7" stroke-width="3"/>
+    <circle cx="94" cy="184" r="7" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+    <text x="78" y="188" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" font-weight="700" fill="#d97706">2014</text>
+
+    <circle cx="94" cy="322" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+    <text x="78" y="326" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" font-weight="700" fill="#7c3aed">2018</text>
+
+    <circle cx="94" cy="476" r="7" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>
+    <text x="78" y="480" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" font-weight="700" fill="#0d9488">2021</text>
+
+    <circle cx="94" cy="656" r="9" fill="#16a34a" stroke="#ffffff" stroke-width="2.5"/>
+    <text x="78" y="660" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" font-weight="700" fill="#16a34a">2022+</text>
+  </g>
+
+  <!-- Stage 1 -->
+  <g id="stage-1" filter="url(#shadow-sm)">
+    <rect x="136" y="136" width="1020" height="96" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+    <rect x="136" y="136" width="7" height="96" rx="3.5" fill="#d97706"/>
+    <circle cx="178" cy="184" r="16" fill="#d97706"/>
+    <text x="178" y="189" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#ffffff">1</text>
+    <text x="210" y="164" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16" font-weight="700" fill="#d97706">第一阶段：前置任务时代 (2014–2018)</text>
+    <text x="210" y="188" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">代表：Context Prediction / Jigsaw / Colorization / RotNet</text>
+    <text x="210" y="211" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">核心缺陷：捷径学习严重（色差/边缘纹理作弊）、任务先验狭隘、跨模态迁移差</text>
+    <g transform="translate(1098,167) scale(1.062)">
+      <rect x="0" y="0" width="32" height="32" rx="8" fill="#d97706" fill-opacity="0.12"/>
+      <rect x="7" y="7" width="8" height="8" rx="1.6" fill="none" stroke="#d97706" stroke-width="1.8"/>
+      <rect x="17" y="7" width="8" height="8" rx="1.6" fill="#d97706" fill-opacity="0.32" stroke="#d97706" stroke-width="1.8"/>
+      <rect x="7" y="17" width="8" height="8" rx="1.6" fill="#d97706" fill-opacity="0.32" stroke="#d97706" stroke-width="1.8"/>
+      <rect x="17" y="17" width="8" height="8" rx="1.6" fill="none" stroke="#d97706" stroke-width="1.8"/>
+    </g>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="646" y1="232" x2="646" y2="262" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow-slate)"/>
+
+  <!-- Stage 2 -->
+  <g id="stage-2" filter="url(#shadow-sm)">
+    <rect x="136" y="268" width="1020" height="108" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+    <rect x="136" y="268" width="7" height="108" rx="3.5" fill="#7c3aed"/>
+    <circle cx="178" cy="322" r="16" fill="#7c3aed"/>
+    <text x="178" y="327" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#ffffff">2</text>
+    <text x="210" y="297" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16" font-weight="700" fill="#7c3aed">第二阶段：对比学习时代 (2018–2021)</text>
+    <text x="210" y="321" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">代表：CPC / InstDisc / MoCo / SimCLR / CLIP</text>
+    <text x="210" y="343" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#16a34a">核心突破：表征空间实例判别，涌现强线性可分语义</text>
+    <text x="210" y="363" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#dc2626">核心缺陷：极度依赖人工图像增强（裁剪/色彩抖动），大批量负样本开销高，假负样本冲突</text>
+    <g transform="translate(1098,305) scale(1.062)">
+      <rect x="0" y="0" width="32" height="32" rx="8" fill="#7c3aed" fill-opacity="0.12"/>
+      <circle cx="10.5" cy="11" r="3" fill="#7c3aed"/>
+      <circle cx="21.5" cy="11" r="3" fill="#7c3aed"/>
+      <line x1="13.5" y1="11" x2="18.5" y2="11" stroke="#7c3aed" stroke-width="1.9"/>
+      <circle cx="16" cy="22" r="3" fill="none" stroke="#7c3aed" stroke-width="1.9"/>
+      <line x1="12" y1="14.5" x2="14.4" y2="19" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="2 2"/>
+      <line x1="20" y1="14.5" x2="17.6" y2="19" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="2 2"/>
+    </g>
+  </g>
+
+  <!-- Branching arrows to Stage 3 -->
+  <path d="M 430 376 L 430 396 L 382 396 L 382 414" fill="none" stroke="#ea580c" stroke-width="2.5" marker-end="url(#arrow-orange)"/>
+  <path d="M 862 376 L 862 396 L 910 396 L 910 414" fill="none" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
+
+  <!-- Stage 3A: Masked Modeling -->
+  <g id="stage-3-masked" filter="url(#shadow-sm)">
+    <rect x="136" y="420" width="492" height="114" rx="14" fill="#ffffff" stroke="#ea580c" stroke-width="1.5"/>
+    <rect x="136" y="420" width="7" height="114" rx="3.5" fill="#ea580c"/>
+    <circle cx="176" cy="477" r="16" fill="#ea580c"/>
+    <text x="176" y="482" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="13" font-weight="700" fill="#ffffff">3A</text>
+    <text x="206" y="449" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#ea580c">第三阶段：掩码建模时代 (2021–2023)</text>
+    <text x="206" y="472" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">代表：BERT / BEiT / MAE / VideoMAE</text>
+    <text x="206" y="495" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#16a34a">优势：无需人工数据增强，天然扩展至视频</text>
+    <text x="206" y="516" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#dc2626">缺陷：像素重建导致梯度稀释，冻结特征偏弱</text>
+    <g transform="translate(576,439) scale(1.000)">
+      <rect x="0" y="0" width="32" height="32" rx="8" fill="#ea580c" fill-opacity="0.12"/>
+      <rect x="7" y="7" width="5" height="5" rx="0.8" fill="#ea580c"/>
+      <rect x="13.5" y="7" width="5" height="5" rx="0.8" fill="none" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="2 1"/>
+      <rect x="20" y="7" width="5" height="5" rx="0.8" fill="#ea580c"/>
+      <rect x="7" y="13.5" width="5" height="5" rx="0.8" fill="none" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="2 1"/>
+      <rect x="13.5" y="13.5" width="5" height="5" rx="0.8" fill="none" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="2 1"/>
+      <rect x="20" y="13.5" width="5" height="5" rx="0.8" fill="#ea580c"/>
+      <rect x="7" y="20" width="5" height="5" rx="0.8" fill="#ea580c"/>
+      <rect x="13.5" y="20" width="5" height="5" rx="0.8" fill="#ea580c"/>
+      <rect x="20" y="20" width="5" height="5" rx="0.8" fill="none" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="2 1"/>
+    </g>
+  </g>
+
+  <!-- Stage 3B: Non-contrastive Self-distillation -->
+  <g id="stage-3-distill" filter="url(#shadow-sm)">
+    <rect x="664" y="420" width="492" height="114" rx="14" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+    <rect x="664" y="420" width="7" height="114" rx="3.5" fill="#0d9488"/>
+    <circle cx="704" cy="477" r="16" fill="#0d9488"/>
+    <text x="704" y="482" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="13" font-weight="700" fill="#ffffff">3B</text>
+    <text x="734" y="449" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#0d9488">非对比自蒸馏分支 (2020–2022)</text>
+    <text x="734" y="472" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">代表：BYOL / SimSiam / DINO / VICReg</text>
+    <text x="734" y="495" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#16a34a">优势：去除负样本，表征空间直接对齐</text>
+    <text x="734" y="516" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#dc2626">缺陷：仍需依赖多视角裁剪/增强构造正样本</text>
+    <g transform="translate(1104,439) scale(1.000)">
+      <rect x="0" y="0" width="32" height="32" rx="8" fill="#0d9488" fill-opacity="0.12"/>
+      <rect x="6" y="7.5" width="8" height="17" rx="3" fill="none" stroke="#0d9488" stroke-width="1.8"/>
+      <rect x="18" y="7.5" width="8" height="17" rx="3" fill="#0d9488" fill-opacity="0.24" stroke="#0d9488" stroke-width="1.8"/>
+      <path d="M 14 16 H 18" stroke="#0d9488" stroke-width="1.8"/>
+    </g>
+  </g>
+
+  <!-- Converging arrows to Stage 4 with synthesis badges -->
+  <path d="M 382 534 L 382 562 L 502 562 L 502 586" fill="none" stroke="#16a34a" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <rect x="292" y="548" width="180" height="24" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1"/>
+  <text x="382" y="564" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" font-weight="700" fill="#ea580c">继承：掩码预测机制</text>
+
+  <path d="M 910 534 L 910 562 L 790 562 L 790 586" fill="none" stroke="#16a34a" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <rect x="820" y="548" width="180" height="24" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/>
+  <text x="910" y="564" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" font-weight="700" fill="#0d9488">继承：表征空间对齐</text>
+
+  <!-- Stage 4: JEPA (highlighted synthesis) -->
+  <g id="stage-4-jepa" filter="url(#shadow)">
+    <rect x="136" y="592" width="1020" height="126" rx="15" fill="url(#jepa-grad)" stroke="#16a34a" stroke-width="2.5"/>
+    <rect x="136" y="592" width="9" height="126" rx="4.5" fill="#16a34a"/>
+    <circle cx="182" cy="655" r="18" fill="#16a34a"/>
+    <text x="182" y="661" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#ffffff">4</text>
+    <text x="218" y="625" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="17.5" font-weight="700" fill="#16a34a">第四阶段：联合嵌入预测时代 JEPA (2022–至今)</text>
+    <text x="218" y="650" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="13" font-weight="700" fill="#1f2937">代表：JEPA 理论框架 / I-JEPA / V-JEPA / V-JEPA 2</text>
+    <text x="218" y="676" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12.5" fill="#1f2937">核心综合：掩码预测（摆脱人工增强） + 表征空间目标预测（摆脱像素重建）</text>
+    <text x="218" y="698" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12.5" fill="#1f2937">          + 停止梯度 / EMA / 方差正则化（无负样本稳定防坍塌，支持潜空间规划）</text>
+    <g transform="translate(1088,635) scale(1.167)">
+      <rect x="0" y="0" width="36" height="36" rx="9" fill="#16a34a" fill-opacity="0.16"/>
+      <polygon points="18,6 28,12 28,24 18,30 8,24 8,12" fill="none" stroke="#16a34a" stroke-width="2" stroke-linejoin="round"/>
+      <polyline points="8,12 18,18 28,12" fill="none" stroke="#16a34a" stroke-width="2" stroke-linejoin="round"/>
+      <line x1="18" y1="18" x2="18" y2="30" stroke="#16a34a" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

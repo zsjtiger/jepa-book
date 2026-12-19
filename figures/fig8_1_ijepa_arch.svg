@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 8-1</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">I-JEPA 完整架构与 M = 4 并行目标预测流程</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">目标编码器全图语境化编码一次，预测器按 4 组目标掩码位置并行预测表征切片。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="40" y="130" width="1120" height="584" rx="16" fill="#f8fafc" stroke="#d9dee7"/>
+<g filter="url(#shadow-sm)">
+<rect x="390" y="146" width="420" height="62" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-opacity="0.7" stroke-width="1.3"/>
+
+<g transform="translate(404,158) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#2563eb" fill-opacity="0.11"/><rect x="5" y="6.5" width="18" height="15" rx="2" fill="none" stroke="#2563eb" stroke-width="1.8"/><circle cx="10.5" cy="11.5" r="1.8" fill="#2563eb"/><polyline points="6.5,19 12,13.5 16,17.5 19,14.5 21.5,18" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/></g>
+<text x="438" y="174" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#2563eb">完整输入图像 I  (B, 3, H, W)</text>
+<text x="406" y="198.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">切分为 N 个不重叠图块（如 14×14 = 196 token）</text>
+</g>
+<path d="M 510 208 L 510 228 L 310 228 L 310 250" fill="none" stroke="#0d9488" stroke-width="2.4" marker-end="url(#arrow-teal)"/>
+<path d="M 690 208 L 690 228 L 870 228 L 870 250" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+<rect x="72" y="258" width="476" height="290" rx="15" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.4"/><rect x="94" y="244" width="260" height="28" rx="14" fill="#0d9488" filter="url(#shadow-sm)"/><text x="224.0" y="263" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">(1) 目标分支 [no_grad]</text>
+<g filter="url(#shadow-sm)">
+<rect x="100" y="292" width="420" height="110" rx="12" fill="#ffffff" stroke="#0d9488" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="100" y="292" width="420" height="6" rx="3" fill="#0d9488"/>
+<g transform="translate(114,308) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#0d9488" fill-opacity="0.11"/><path d="M14 5 L22 8.2 V14 C22 18.8 18 21.8 14 23 C10 21.8 6 18.8 6 14 V8.2 Z" fill="none" stroke="#0d9488" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.2 14 L13 16.8 L18 11.2" fill="none" stroke="#0d9488" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="148" y="324" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#0d9488">目标编码器 f_θ̄（完整图像 N token）</text>
+<text x="116" y="350.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">• 输出全图语境化语义特征 H_tgt</text>
+<text x="116" y="367.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">• 执行 LayerNorm 特征标准化</text>
+<text x="116" y="384.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#0d9488">• 保持全局注意力交互，不截断背景语境</text>
+</g>
+<line x1="310" y1="402" x2="310" y2="428" stroke="#0d9488" stroke-width="2.4" marker-end="url(#arrow-teal)"/>
+<g filter="url(#shadow-sm)">
+<rect x="100" y="434" width="420" height="96" rx="12" fill="#ffffff" stroke="#d97706" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="100" y="434" width="420" height="6" rx="3" fill="#d97706"/>
+<g transform="translate(114,450) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#d97706" fill-opacity="0.11"/><rect x="5.5" y="5.5" width="4.8" height="4.8" rx="0.8" fill="#d97706"/><rect x="11.6" y="5.5" width="4.8" height="4.8" rx="0.8" fill="none" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2 1"/><rect x="17.7" y="5.5" width="4.8" height="4.8" rx="0.8" fill="#d97706"/><rect x="5.5" y="11.6" width="4.8" height="4.8" rx="0.8" fill="none" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2 1"/><rect x="11.6" y="11.6" width="4.8" height="4.8" rx="0.8" fill="none" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2 1"/><rect x="17.7" y="11.6" width="4.8" height="4.8" rx="0.8" fill="#d97706"/><rect x="5.5" y="17.7" width="4.8" height="4.8" rx="0.8" fill="#d97706"/><rect x="11.6" y="17.7" width="4.8" height="4.8" rx="0.8" fill="#d97706"/><rect x="17.7" y="17.7" width="4.8" height="4.8" rx="0.8" fill="none" stroke="#d97706" stroke-width="1.2" stroke-dasharray="2 1"/></g>
+<text x="148" y="466" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#d97706">按 M = 4 个目标掩码 masks_pred 切片</text>
+<text x="116" y="492.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#0d9488">输出目标监督 s_y(1)..s_y(4) : [4B, K_t, d]</text>
+<text x="116" y="509.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">施加停止梯度 sg(s_y)</text>
+</g>
+<rect x="624" y="258" width="496" height="290" rx="15" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/><rect x="646" y="244" width="344" height="28" rx="14" fill="#2563eb" filter="url(#shadow-sm)"/><text x="818.0" y="263" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">(2) 上下文分支 + (3) 预测器 [带梯度]</text>
+<g filter="url(#shadow-sm)">
+<rect x="652" y="292" width="440" height="102" rx="12" fill="#ffffff" stroke="#2563eb" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="652" y="292" width="440" height="6" rx="3" fill="#2563eb"/>
+<g transform="translate(666,308) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#2563eb" fill-opacity="0.11"/><polygon points="5.5,6.5 22.5,6.5 16.5,14.5 16.5,21.5 11.5,21.5 11.5,14.5" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round"/><line x1="8" y1="10" x2="20" y2="10" stroke="#2563eb" stroke-width="1.3" opacity="0.6"/></g>
+<text x="700" y="324" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#2563eb">上下文编码器 f_θ（仅可见块 ~46%）</text>
+<text x="668" y="350.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">按 masks_enc 抽取干净上下文 K_c 个可见块</text>
+<text x="668" y="368.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#2563eb">输出上下文表征 s_x : [B, K_c, d]</text>
+</g>
+<line x1="872" y1="394" x2="872" y2="422" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrow-purple)"/>
+<g filter="url(#shadow-sm)">
+<rect x="652" y="428" width="440" height="102" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="652" y="428" width="440" height="6" rx="3" fill="#7c3aed"/>
+<g transform="translate(666,444) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#7c3aed" fill-opacity="0.11"/><circle cx="8" cy="18.5" r="2.8" fill="#7c3aed"/><circle cx="20" cy="9.5" r="2.8" fill="none" stroke="#7c3aed" stroke-width="2"/><path d="M10.5 16.5 L17.5 11.5" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round"/></g>
+<text x="700" y="460" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#7c3aed">预测器分支 g_φ（窄瓶颈 Transformer）</text>
+<text x="668" y="486.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">将 s_x 沿批次复制 M=4 份 + (mask_token + pos_tgt)</text>
+<text x="668" y="504.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#7c3aed">并行输出 ŝ_y(1)..ŝ_y(4) : [4B, K_t, d]</text>
+</g>
+<path d="M 310 548 L 310 598 L 390 598" fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrow-amber)"/>
+<path d="M 872 548 L 872 598 L 810 598" fill="none" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrow-purple)"/>
+<g filter="url(#shadow-sm)">
+<rect x="396" y="570" width="408" height="72" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-opacity="0.7" stroke-width="1.3"/>
+
+<g transform="translate(410,582) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><circle cx="14" cy="14" r="8" fill="none" stroke="#16a34a" stroke-width="1.8"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="#16a34a" stroke-width="1.3" opacity="0.6"/><circle cx="14" cy="14" r="2.2" fill="#16a34a"/></g>
+<text x="444" y="598" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#16a34a">(4) 表征空间逐块平均 L2 损失</text>
+<text x="412" y="622.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#16a34a">L = (1 / MK_td) · ‖ŝ_y − sg(s_y)‖₂²</text>
+</g>
+<rect x="260" y="660" width="680" height="32" rx="16.0" fill="#f0fdf4" stroke="#16a34a" stroke-width="1"/><text x="600.0" y="680.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#16a34a">反向传播更新 (θ, φ)  →  EMA 同步更新目标编码器：θ̄ ← m·θ̄ + (1 − m)·θ</text>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第三部分 从图像到视频 · 第 8 章 I-JEPA：图像中的表征预测</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">8-1</text>
+  </g>
+</svg>

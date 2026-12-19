@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 5-4</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">DirectPred 隐式动力学与可预测性相变分岔</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">高可预测语义主轴方差自发膨胀至非零不动点；低可预测噪声主轴方差自动衰减归零。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="60" y="132" width="1080" height="572" rx="16" fill="#f8fafc" stroke="#d9dee7" stroke-width="1.2"/>
+<rect x="130" y="172" width="940" height="440" rx="10" fill="#ffffff" stroke="#d9dee7"/>
+<line x1="130" y1="422" x2="1080" y2="422" stroke="#1f2937" stroke-width="2.4" marker-end="url(#arrow-dark)"/>
+<line x1="130" y1="612" x2="130" y2="162" stroke="#1f2937" stroke-width="2.4" marker-end="url(#arrow-dark)"/>
+<text x="148" y="190" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#1f2937">方差演化速率 ds_i / dt</text>
+<text x="1044" y="452" text-anchor="end" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#1f2937">主轴方差 s_i</text>
+<path d="M 270 422 C 350 230, 620 230, 740 422 Z" fill="#dcfce7" opacity="0.55"/>
+<path d="M 156 540 C 210 470, 240 422, 270 422 C 350 230, 620 230, 740 422 C 800 500, 860 555, 920 590" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+<path d="M 156 472 C 320 538, 600 568, 920 598" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="8 5"/>
+<circle cx="270" cy="422" r="7" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+<circle cx="740" cy="422" r="9.5" fill="#16a34a" stroke="#ffffff" stroke-width="2.5"/>
+<rect x="666" y="444" width="148" height="28" rx="14.0" fill="#f0fdf4" stroke="#16a34a" stroke-width="1"/><text x="740.0" y="462.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#16a34a">稳定不动点 s_i* &gt; 0</text>
+<rect x="420" y="344" width="170" height="28" rx="14.0" fill="#f0fdf4" stroke="#16a34a" stroke-width="1"/><text x="505.0" y="362.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#16a34a">膨胀区 (ds_i/dt &gt; 0)</text>
+<g filter="url(#shadow-sm)">
+<rect x="610" y="198" width="424" height="108" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="610" y="198" width="424" height="6" rx="3" fill="#16a34a"/>
+<g transform="translate(624,214) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><circle cx="14" cy="14" r="8" fill="#16a34a" opacity="0.16" stroke="#16a34a" stroke-width="1.8"/><path d="M10 14 L12.8 16.8 L18.2 11.2" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="658" y="230" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#16a34a">高可预测语义方向（κ_i 接近 1）</text>
+<text x="626" y="256.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#16a34a">ds_i/dt &gt; 0：方差自发膨胀</text>
+<text x="626" y="273.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">并稳定锚定于非零稳态不动点 s_i* &gt; 0，</text>
+<text x="626" y="290.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">表征天然不会坍塌为零。</text>
+</g>
+<g filter="url(#shadow-sm)">
+<rect x="240" y="496" width="420" height="100" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="240" y="496" width="420" height="6" rx="3" fill="#dc2626"/>
+<g transform="translate(254,512) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#dc2626" fill-opacity="0.11"/><path d="M4 14 L7.5 6.5 L11.5 21 L15.5 6 L19.5 21.5 L24 14" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="288" y="528" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#dc2626">低可预测噪声方向（κ_i ≈ 0）</text>
+<text x="256" y="554.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#dc2626">曲线全程位于横轴下方（ds_i/dt &lt; 0）</text>
+<text x="256" y="571.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">噪声维度方差持续衰减并被自动滤除至 0。</text>
+</g>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第二部分 JEPA 的核心设计 · 第 5 章 避免表征坍塌</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">5-4</text>
+  </g>
+</svg>

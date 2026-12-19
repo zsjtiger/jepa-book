@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 8-4</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">主流自监督范式达到同等强语义表征的相对 GPU 算力开销</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">脱离像素重建与多视图增强后，I-JEPA 以更少的训练轮次与总算力达到顶尖语义表征。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="40" y="136" width="1120" height="552" rx="16" fill="#f8fafc" stroke="#d9dee7"/>
+<rect x="390" y="158" width="420" height="30" rx="15.0" fill="#ffffff" stroke="#1f2937" stroke-width="1"/><text x="600.0" y="177.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#1f2937">相对 GPU 算力开销（对数尺度参考，越短越高效）</text>
+<rect x="70" y="216" width="1060" height="90" rx="13" fill="#ffffff" stroke="#16a34a" stroke-width="2.2" filter="url(#shadow-sm)"/>
+<g transform="translate(90,245) scale(1.143)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><path d="M14 4.5 C17.5 7.5, 19.5 12, 19.5 16.5 L14 20.5 L8.5 16.5 C8.5 12, 10.5 7.5, 14 4.5 Z" fill="#16a34a" opacity="0.2" stroke="#16a34a" stroke-width="1.7" stroke-linejoin="round"/><circle cx="14" cy="12" r="2" fill="#16a34a"/></g>
+<text x="136" y="258" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16" font-weight="700" fill="#16a34a">I-JEPA</text>
+<text x="136" y="280" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">ViT-H/14, 300 ep</text>
+<rect x="340" y="240" width="620" height="24" rx="12" fill="#e2e8f0"/>
+<rect x="340" y="240" width="198.4" height="24" rx="12" fill="#16a34a"/>
+<text x="340" y="286" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">&lt; 1,200 A100 GPU-hours（16 卡 &lt; 72h）</text>
+<rect x="70" y="328" width="1060" height="90" rx="13" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2" filter="url(#shadow-sm)"/>
+<g transform="translate(90,357) scale(1.143)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#7c3aed" fill-opacity="0.11"/><rect x="5" y="7" width="7" height="14" rx="2.5" fill="none" stroke="#7c3aed" stroke-width="1.7"/><rect x="16" y="7" width="7" height="14" rx="2.5" fill="#7c3aed" opacity="0.24" stroke="#7c3aed" stroke-width="1.7"/><line x1="12" y1="14" x2="16" y2="14" stroke="#7c3aed" stroke-width="1.7"/></g>
+<text x="136" y="370" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16" font-weight="700" fill="#7c3aed">iBOT</text>
+<text x="136" y="392" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">ViT-S/16, 多视图</text>
+<rect x="340" y="352" width="620" height="24" rx="12" fill="#e2e8f0"/>
+<rect x="340" y="352" width="272.8" height="24" rx="12" fill="#7c3aed"/>
+<text x="340" y="398" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">小模型总耗时竟高于 Huge 规模 I-JEPA</text>
+<rect x="70" y="440" width="1060" height="90" rx="13" fill="#ffffff" stroke="#d97706" stroke-width="1.2" filter="url(#shadow-sm)"/>
+<g transform="translate(90,469) scale(1.143)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#d97706" fill-opacity="0.11"/><rect x="6" y="6" width="6.5" height="6.5" rx="1.2" fill="#d97706"/><rect x="15.5" y="6" width="6.5" height="6.5" rx="1.2" fill="#d97706" opacity="0.38"/><rect x="6" y="15.5" width="6.5" height="6.5" rx="1.2" fill="#d97706" opacity="0.38"/><rect x="15.5" y="15.5" width="6.5" height="6.5" rx="1.2" fill="#d97706"/></g>
+<text x="136" y="482" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16" font-weight="700" fill="#d97706">MAE</text>
+<text x="136" y="504" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">ViT-H/14, 1600 ep</text>
+<rect x="340" y="464" width="620" height="24" rx="12" fill="#e2e8f0"/>
+<rect x="340" y="464" width="496.0" height="24" rx="12" fill="#d97706"/>
+<text x="340" y="510" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">&gt; 2.5× 耗时于 I-JEPA ViT-H/14</text>
+<rect x="70" y="552" width="1060" height="90" rx="13" fill="#ffffff" stroke="#dc2626" stroke-width="1.2" filter="url(#shadow-sm)"/>
+<g transform="translate(90,581) scale(1.143)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#dc2626" fill-opacity="0.11"/><circle cx="14" cy="14" r="8.5" fill="none" stroke="#dc2626" stroke-width="1.8"/><polyline points="14,9 14,14 18,16.5" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="136" y="594" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16" font-weight="700" fill="#dc2626">data2vec</text>
+<text x="136" y="616" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">ViT-L/16, 1600 ep</text>
+<rect x="340" y="576" width="620" height="24" rx="12" fill="#e2e8f0"/>
+<rect x="340" y="576" width="558.0" height="24" rx="12" fill="#dc2626"/>
+<text x="340" y="622" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">全图前向 + 长训练轮次，开销高数倍</text>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第三部分 从图像到视频 · 第 8 章 I-JEPA：图像中的表征预测</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">8-4</text>
+  </g>
+</svg>

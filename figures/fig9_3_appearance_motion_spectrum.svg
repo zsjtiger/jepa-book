@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 9-3</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">外观—运动能力光谱对照（冻结骨干 + 注意力探针）</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">图像自监督擅长静态外观；V-JEPA 在强动态交互基准 SSv2 上领先 DINOv2 达 +21.6 个百分点。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="40" y="136" width="1120" height="552" rx="16" fill="#f8fafc" stroke="#d9dee7"/>
+<rect x="120" y="164" width="210" height="28" rx="14.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/><text x="225.0" y="182.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#2563eb">■ DINOv2（图像自监督）</text>
+<rect x="350" y="164" width="210" height="28" rx="14.0" fill="#f0fdf4" stroke="#16a34a" stroke-width="1"/><text x="455.0" y="182.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#16a34a">■ V-JEPA（视频自监督）</text>
+<rect x="68" y="216" width="1064" height="126" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.3" filter="url(#shadow-sm)"/>
+<g transform="translate(88,240) scale(1.071)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#2563eb" fill-opacity="0.11"/><rect x="5" y="6.5" width="18" height="15" rx="2" fill="none" stroke="#2563eb" stroke-width="1.8"/><circle cx="10.5" cy="11.5" r="1.8" fill="#2563eb"/><polyline points="6.5,19 12,13.5 16,17.5 19,14.5 21.5,18" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/></g>
+<text x="130" y="258" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="700" fill="#2563eb">纯静态物体外观</text>
+<text x="130" y="280" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">代表基准：ImageNet-1K</text>
+<text x="130" y="314" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">解析：互联网图像多样性远超现有视频集</text>
+<rect x="520" y="244" width="500" height="22" rx="11" fill="#e2e8f0"/>
+<rect x="520" y="244" width="431.0" height="22" rx="11" fill="#2563eb"/>
+<text x="959.0" y="259" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#2563eb">86.2%</text>
+<rect x="520" y="280" width="500" height="22" rx="11" fill="#e2e8f0"/>
+<rect x="520" y="280" width="387.0" height="22" rx="11" fill="#16a34a"/>
+<text x="915.0" y="295" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#16a34a">77.4%</text>
+<rect x="68" y="366" width="1064" height="126" rx="14" fill="#ffffff" stroke="#0d9488" stroke-width="1.3" filter="url(#shadow-sm)"/>
+<g transform="translate(88,390) scale(1.071)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#0d9488" fill-opacity="0.11"/><polygon points="14,5 23,10 14,15 5,10" fill="#0d9488" opacity="0.25" stroke="#0d9488" stroke-width="1.7" stroke-linejoin="round"/><polyline points="5,14.5 14,19.5 23,14.5" fill="none" stroke="#0d9488" stroke-width="1.7" stroke-linejoin="round"/><polyline points="5,18.5 14,23.5 23,18.5" fill="none" stroke="#0d9488" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="130" y="408" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="700" fill="#0d9488">外观 + 动作混合</text>
+<text x="130" y="430" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">代表基准：Kinetics-400</text>
+<text x="130" y="464" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">解析：外观线索与运动线索共同贡献</text>
+<rect x="520" y="394" width="500" height="22" rx="11" fill="#e2e8f0"/>
+<rect x="520" y="394" width="417.0" height="22" rx="11" fill="#2563eb"/>
+<text x="945.0" y="409" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#2563eb">83.4%</text>
+<rect x="520" y="430" width="500" height="22" rx="11" fill="#e2e8f0"/>
+<rect x="520" y="430" width="409.5" height="22" rx="11" fill="#16a34a"/>
+<text x="937.5" y="445" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#16a34a">81.9%</text>
+<rect x="68" y="516" width="1064" height="126" rx="14" fill="#ffffff" stroke="#16a34a" stroke-width="2.2" filter="url(#shadow-sm)"/>
+<g transform="translate(88,540) scale(1.071)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><rect x="5" y="8" width="13" height="12" rx="2" fill="none" stroke="#16a34a" stroke-width="1.8"/><polygon points="18,12 23,9 23,19 18,16" fill="#16a34a" opacity="0.3" stroke="#16a34a" stroke-width="1.6" stroke-linejoin="round"/></g>
+<text x="130" y="558" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="700" fill="#16a34a">纯动态交互与方向</text>
+<text x="130" y="580" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">代表基准：SSv2</text>
+<text x="130" y="614" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">解析：依赖内生 3D 时空动力学建模（+21.6%）</text>
+<rect x="520" y="544" width="500" height="22" rx="11" fill="#e2e8f0"/>
+<rect x="520" y="544" width="253.0" height="22" rx="11" fill="#2563eb"/>
+<text x="781.0" y="559" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#2563eb">50.6%</text>
+<rect x="520" y="580" width="500" height="22" rx="11" fill="#e2e8f0"/>
+<rect x="520" y="580" width="361.0" height="22" rx="11" fill="#16a34a"/>
+<text x="889.0" y="595" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#16a34a">72.2%</text>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第三部分 从图像到视频 · 第 9 章 V-JEPA：视频中的时序理解</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">9-3</text>
+  </g>
+</svg>

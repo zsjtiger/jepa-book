@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="manifold-ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Page Background -->
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+
+  <!-- Top accent line -->
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <!-- Caption Block -->
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 1-2</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="23" font-weight="700" fill="#1f2937">像素重建模型与表征预测模型 (JEPA) 的梯度回传对比</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">像素重建将不可预测纹理残差回传至共享编码器；JEPA 仅在抽象表征空间对齐可预测子空间。</text>
+  </g>
+
+  <!-- Footer -->
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第一部分 背景与动机 · 第 1 章 为什么要在像素之外预测</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">1-2</text>
+  </g>
+
+  <!-- Top Track: Pixel-Space Reconstruction -->
+  <g id="track-pixel-reconstruction">
+    <rect x="40" y="136" width="1120" height="278" rx="16" fill="#fef2f2" fill-opacity="0.45" stroke="#dc2626" stroke-width="1.5"/>
+    <rect x="66" y="121" width="336" height="30" rx="15" fill="#dc2626" filter="url(#shadow-sm)"/>
+    <text x="234" y="141" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="13" font-weight="700" fill="#ffffff">像素重建模型 (Pixel-Space Reconstruction)</text>
+
+    <!-- Card 1: Shared Encoder -->
+    <g id="pixel-encoder" filter="url(#shadow)">
+      <rect x="76" y="172" width="256" height="106" rx="13" fill="#ffffff" stroke="#d9dee7" stroke-width="1"/>
+      <rect x="76" y="172" width="256" height="7" rx="3.5" fill="#2563eb"/>
+      <g transform="translate(94,194) scale(1.071)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#2563eb" fill-opacity="0.12"/>
+      <polygon points="5.5,6.5 22.5,6.5 16.5,14.5 16.5,21.5 11.5,21.5 11.5,14.5" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-linejoin="round"/>
+      <line x1="8" y1="10" x2="20" y2="10" stroke="#2563eb" stroke-width="1.3" opacity="0.6"/>
+    </g>
+      <text x="136" y="214" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16" font-weight="700" fill="#1f2937">共享编码器</text>
+      <text x="136" y="240" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="15" font-weight="700" fill="#2563eb">E<tspan dy="3" font-size="9">θ</tspan><tspan dy="-3">&#8203;</tspan>(x) → h</text>
+      <text x="136" y="262" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">提取输入上下文特征</text>
+    </g>
+
+    <!-- Arrow 1 -> 2 -->
+    <line x1="332" y1="225" x2="424" y2="225" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arrow-blue)"/>
+    <text x="378" y="215" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#2563eb">前向特征</text>
+
+    <!-- Card 2: Pixel Decoder -->
+    <g id="pixel-decoder" filter="url(#shadow)">
+      <rect x="432" y="172" width="256" height="106" rx="13" fill="#ffffff" stroke="#d9dee7" stroke-width="1"/>
+      <rect x="432" y="172" width="256" height="7" rx="3.5" fill="#7c3aed"/>
+      <g transform="translate(450,194) scale(1.071)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#7c3aed" fill-opacity="0.12"/>
+      <rect x="6" y="6" width="6.5" height="6.5" rx="1.2" fill="#7c3aed"/>
+      <rect x="15.5" y="6" width="6.5" height="6.5" rx="1.2" fill="#7c3aed" fill-opacity="0.38"/>
+      <rect x="6" y="15.5" width="6.5" height="6.5" rx="1.2" fill="#7c3aed" fill-opacity="0.38"/>
+      <rect x="15.5" y="15.5" width="6.5" height="6.5" rx="1.2" fill="#7c3aed"/>
+    </g>
+      <text x="492" y="214" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16" font-weight="700" fill="#1f2937">像素解码器</text>
+      <text x="492" y="240" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="15" font-weight="700" fill="#7c3aed">D<tspan dy="3" font-size="9">φ</tspan><tspan dy="-3">&#8203;</tspan>(h) → ŷ</text>
+      <text x="492" y="262" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">重构高维原始像素</text>
+    </g>
+
+    <!-- Arrow 2 -> 3 -->
+    <line x1="688" y1="225" x2="780" y2="225" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#arrow-purple)"/>
+    <text x="734" y="215" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#7c3aed">预测像素</text>
+
+    <!-- Card 3: Pixel Loss -->
+    <g id="pixel-loss" filter="url(#shadow)">
+      <rect x="788" y="172" width="336" height="106" rx="13" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+      <rect x="788" y="172" width="336" height="7" rx="3.5" fill="#dc2626"/>
+      <g transform="translate(806,194) scale(1.071)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#dc2626" fill-opacity="0.12"/>
+      <path d="M 4 14 L 7.5 6.5 L 11.5 21 L 15.5 6 L 19.5 21.5 L 24 14" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+      <text x="848" y="213" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="15.5" font-weight="700" fill="#dc2626">像素 L<tspan dy="-4" font-size="9">2</tspan><tspan dy="4">&#8203;</tspan> 损失 ‖ŷ − y‖<tspan dy="-4" font-size="9">2</tspan><tspan dy="4">&#8203;</tspan></text>
+      <text x="848" y="239" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" fill="#1f2937">d<tspan dy="3" font-size="9">sem</tspan><tspan dy="-3">&#8203;</tspan> 语义 + d<tspan dy="3" font-size="9">tex</tspan><tspan dy="-3">&#8203;</tspan> 高熵噪声</text>
+      <text x="848" y="261" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12" fill="#64748b">d<tspan dy="3" font-size="9">tex</tspan><tspan dy="-3">&#8203;</tspan> ≫ d<tspan dy="3" font-size="9">sem</tspan><tspan dy="-3">&#8203;</tspan>，高熵残差占主导</text>
+    </g>
+
+    <!-- Backward Gradient Path (Red dashed, thick to show dilution) -->
+    <path d="M 956 278 L 956 350 L 204 350 L 204 286" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-dasharray="7 4" marker-end="url(#arrow-red)"/>
+
+    <!-- Gradient Dilution Callout with Mini SNR Bar -->
+    <g filter="url(#shadow-sm)">
+      <rect x="296" y="315" width="576" height="74" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+      <text x="318" y="339" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#dc2626">回传梯度 g<tspan dy="3" font-size="9">tot</tspan><tspan dy="-3">&#8203;</tspan> = g<tspan dy="3" font-size="9">sem</tspan><tspan dy="-3">&#8203;</tspan> + g<tspan dy="3" font-size="9">tex</tspan><tspan dy="-3">&#8203;</tspan></text>
+      <text x="318" y="360" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12" fill="#1f2937">‖g<tspan dy="3" font-size="9">tex</tspan><tspan dy="-3">&#8203;</tspan>‖ ≫ ‖g<tspan dy="3" font-size="9">sem</tspan><tspan dy="-3">&#8203;</tspan>‖，语义梯度被高熵纹理残差严重稀释</text>
+      <text x="318" y="379" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11" fill="#64748b">实验示例（d<tspan dy="3" font-size="9">tex</tspan><tspan dy="-3">&#8203;</tspan> = 4096）：SNR = −41.55 dB</text>
+
+      <!-- Mini visual magnitude bars (semantic vs texture) -->
+      <text x="708" y="338" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="10.5" fill="#16a34a">g<tspan dy="3" font-size="9">sem</tspan><tspan dy="-3">&#8203;</tspan></text>
+      <rect x="742" y="329" width="6" height="10" rx="2" fill="#16a34a"/>
+      <text x="756" y="338" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="10.5" fill="#64748b">4.38</text>
+
+      <text x="708" y="364" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="10.5" fill="#dc2626">g<tspan dy="3" font-size="9">tex</tspan><tspan dy="-3">&#8203;</tspan></text>
+      <rect x="742" y="355" width="110" height="10" rx="2" fill="#dc2626" fill-opacity="0.82"/>
+      <text x="808" y="378" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="10.5" fill="#dc2626">523.09</text>
+    </g>
+  </g>
+
+  <!-- Bottom Track: JEPA -->
+  <g id="track-jepa">
+    <rect x="40" y="446" width="1120" height="278" rx="16" fill="#f0fdf4" fill-opacity="0.55" stroke="#16a34a" stroke-width="1.5"/>
+    <rect x="66" y="431" width="236" height="30" rx="15" fill="#16a34a" filter="url(#shadow-sm)"/>
+    <text x="184" y="451" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="13" font-weight="700" fill="#ffffff">表征预测模型 (JEPA)</text>
+
+    <!-- Card 1: Context Encoder -->
+    <g id="jepa-ctx-encoder" filter="url(#shadow)">
+      <rect x="76" y="482" width="224" height="106" rx="13" fill="#ffffff" stroke="#d9dee7" stroke-width="1"/>
+      <rect x="76" y="482" width="224" height="7" rx="3.5" fill="#2563eb"/>
+      <g transform="translate(92,504) scale(1.000)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#2563eb" fill-opacity="0.12"/>
+      <polygon points="5.5,6.5 22.5,6.5 16.5,14.5 16.5,21.5 11.5,21.5 11.5,14.5" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-linejoin="round"/>
+      <line x1="8" y1="10" x2="20" y2="10" stroke="#2563eb" stroke-width="1.3" opacity="0.6"/>
+    </g>
+      <text x="130" y="523" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="700" fill="#1f2937">上下文编码器</text>
+      <text x="130" y="550" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="15" font-weight="700" fill="#2563eb">E<tspan dy="3" font-size="9">θ</tspan><tspan dy="-3">&#8203;</tspan>(x) → s<tspan dy="3" font-size="9">x</tspan><tspan dy="-3">&#8203;</tspan></text>
+      <text x="130" y="572" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">在线分支，更新参数</text>
+    </g>
+
+    <line x1="300" y1="535" x2="352" y2="535" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arrow-blue)"/>
+
+    <!-- Card 2: Predictor -->
+    <g id="jepa-predictor" filter="url(#shadow)">
+      <rect x="360" y="482" width="240" height="106" rx="13" fill="#ffffff" stroke="#d9dee7" stroke-width="1"/>
+      <rect x="360" y="482" width="240" height="7" rx="3.5" fill="#7c3aed"/>
+      <g transform="translate(376,504) scale(1.000)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#7c3aed" fill-opacity="0.12"/>
+      <circle cx="8" cy="18.5" r="2.8" fill="#7c3aed"/>
+      <circle cx="20" cy="9.5" r="2.8" fill="none" stroke="#7c3aed" stroke-width="2"/>
+      <path d="M 10.5 16.5 L 17.5 11.5" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round"/>
+    </g>
+      <text x="414" y="523" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="700" fill="#1f2937">表征空间预测器</text>
+      <text x="414" y="550" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="14.5" font-weight="700" fill="#7c3aed">P<tspan dy="3" font-size="9">φ</tspan><tspan dy="-3">&#8203;</tspan>(s<tspan dy="3" font-size="9">x</tspan><tspan dy="-3">&#8203;</tspan>, a) → ŝ<tspan dy="3" font-size="9">y</tspan><tspan dy="-3">&#8203;</tspan></text>
+      <text x="414" y="572" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">无像素解码器</text>
+    </g>
+
+    <line x1="600" y1="535" x2="652" y2="535" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#arrow-purple)"/>
+
+    <!-- Card 3: Representation Loss -->
+    <g id="jepa-loss" filter="url(#shadow)">
+      <rect x="660" y="482" width="212" height="106" rx="13" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+      <rect x="660" y="482" width="212" height="7" rx="3.5" fill="#16a34a"/>
+      <g transform="translate(676,504) scale(1.000)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.12"/>
+      <circle cx="14" cy="14" r="8" fill="none" stroke="#16a34a" stroke-width="1.8"/>
+      <circle cx="14" cy="14" r="4.5" fill="none" stroke="#16a34a" stroke-width="1.4" opacity="0.6"/>
+      <circle cx="14" cy="14" r="2.2" fill="#16a34a"/>
+    </g>
+      <text x="714" y="523" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="700" fill="#16a34a">表征对齐损失</text>
+      <text x="714" y="550" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="15" font-weight="700" fill="#1f2937">‖ŝ<tspan dy="3" font-size="9">y</tspan><tspan dy="-3">&#8203;</tspan> − s<tspan dy="3" font-size="9">y</tspan><tspan dy="-3">&#8203;</tspan>‖</text>
+      <text x="714" y="572" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#64748b">仅 d<tspan dy="3" font-size="9">sem</tspan><tspan dy="-3">&#8203;</tspan> 可预测子空间</text>
+    </g>
+
+    <!-- Stop-gradient barrier + dashed link -->
+    <line x1="934" y1="535" x2="880" y2="535" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3" marker-end="url(#arrow-amber)"/>
+    <line x1="908" y1="523" x2="908" y2="547" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+    <rect x="862" y="458" width="94" height="22" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>
+    <text x="909" y="473" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" font-weight="700" fill="#d97706">停止梯度 (sg)</text>
+
+    <!-- Card 4: Target Encoder -->
+    <g id="jepa-tgt-encoder" filter="url(#shadow)">
+      <rect x="942" y="482" width="182" height="106" rx="13" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+      <rect x="942" y="482" width="182" height="7" rx="3.5" fill="#0d9488"/>
+      <g transform="translate(956,504) scale(1.000)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#0d9488" fill-opacity="0.12"/>
+      <path d="M 14 5 L 22 8.2 V 14 C 22 18.8 18 21.8 14 23 C 10 21.8 6 18.8 6 14 V 8.2 Z" fill="none" stroke="#0d9488" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M 10.2 14 L 13 16.8 L 18 11.2" fill="none" stroke="#0d9488" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+      <text x="994" y="523" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#0d9488">目标编码器</text>
+      <text x="994" y="550" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="15" font-weight="700" fill="#1f2937">E<tspan dy="3" font-size="9">ξ</tspan><tspan dy="-3">&#8203;</tspan>(y) → s<tspan dy="3" font-size="9">y</tspan><tspan dy="-3">&#8203;</tspan></text>
+      <text x="994" y="572" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">EMA 动量更新</text>
+    </g>
+
+    <!-- Clean Gradient Return Path (Green solid) -->
+    <path d="M 766 588 L 766 660 L 188 660 L 188 596" fill="none" stroke="#16a34a" stroke-width="2.8" marker-end="url(#arrow-green)"/>
+    <g filter="url(#shadow-sm)">
+      <rect x="296" y="632" width="388" height="56" rx="12" fill="#ffffff" stroke="#16a34a" stroke-width="1.2"/>
+      <text x="398" y="655" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#16a34a">纯净语义梯度 g<tspan dy="3" font-size="9">sem</tspan><tspan dy="-3">&#8203;</tspan></text>
+      <text x="490" y="676" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">无高熵像素噪声稀释，收敛更快且冻结特征线性可分性强</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+% JEPA Book Project — Editorial PDF Preamble (XeLaTeX + ctexbook)
+\usepackage{float}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{caption}
+
+% Brand colours
+\definecolor{BrandGreen}{HTML}{1E7A55}
+\definecolor{InkDark}{HTML}{1F2937}
+\definecolor{SlateMuted}{HTML}{64748B}
+\definecolor{RuleGray}{HTML}{D9DEE7}
+
+% Refined captions (suppress auto "图 N:" prefix since titles already carry "图 X-Y")
+\captionsetup{
+  labelformat=empty,
+  font={small,bf},
+  textfont={color=BrandGreen},
+  skip=6pt
+}
+
+% Running headers & footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\color{SlateMuted}\thepage}
+\fancyhead[LO]{\small\color{SlateMuted}\nouppercase{\rightmark}}
+\fancyhead[RE]{\small\color{BrandGreen}\textbf{JEPA：在表征空间中预测世界}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% Better line spacing & paragraph rhythm
+\linespread{1.32}
+\setlength{\parskip}{0.45em}
+\setlength{\emergencystretch}{2em}
+
+% Clean chapter & section accents via ctex
+\ctexset{
+  chapter = {
+    name = {第,章},
+    number = \arabic{chapter},
+    format = \LARGE\bfseries\color{InkDark}\raggedright,
+    aftername = \quad,
+    beforeskip = 18pt,
+    afterskip = 22pt
+  },
+  section = {
+    format = \Large\bfseries\color{BrandGreen},
+    beforeskip = 16pt,
+    afterskip = 8pt
+  },
+  subsection = {
+    format = \large\bfseries\color{InkDark},
+    beforeskip = 12pt,
+    afterskip = 6pt
+  }
+}

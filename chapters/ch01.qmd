@@ -1,0 +1,619 @@
+# 第1章 为什么要在像素之外预测
+
+构建能够理解物理世界并做出合理预测的机器智能，是人工智能领域最核心的目标之一。过去十余年间，深度学习在视觉与多模态任务中沿着两条主线演进：一条是以监督学习为代表的判别式路线，依赖人工标注的类别标签训练特征提取器；另一条是以像素重建或概率密度估计为核心的生成式路线，试图在原始观测空间中完整恢复缺失的像素或预测未来的每一帧画面。
+
+当训练数据从百万级标注图像扩展到互联网规模的无标注视频时，判别式路线的标注成本迅速触及上限，生成式建模由此成为自监督学习的主流选择。自回归图像生成模型、掩码自编码器（Masked Autoencoder，MAE）以及视频扩散模型（Video Diffusion Models）都在原始像素空间或近像素压缩空间中取得了令人印象深刻的视觉合成效果。然而，当研究者将这些生成式模型直接迁移到世界理解、运动推理与机器人控制等下游任务时，一系列深层问题随之暴露：生成高保真画面所需的参数容量与计算开销极其庞大，但模型学到的内部表征却往往滞留在低级纹理与局部统计层面，难以在不经过大规模微调的情况下支撑高层语义推理。
+
+本章从信息论、统计学习理论与优化动力学三个维度，系统剖析在像素空间中直接进行预测所付出的根本代价。第 1.1 节量化分析像素空间的高维几何特性、最大似然与重建损失的数学等价性、高熵细节对反向传播梯度的稀释效应，以及生成式模型在图像与视频尺度下的算力账单。第 1.2 节从最小充分统计量、信息瓶颈、群作用下的不变性与等变性出发，厘清“理解世界”与“重建像素”的本质边界，并通过三个思想实验直观呈现两者的分歧。第 1.3 节回顾自监督学习从前置任务、对比学习、掩码建模到联合嵌入预测的演进脉络，说明 JEPA 为何是在历史技术约束下顺理成章出现的架构选择。
+
+---
+
+## 1.1 生成式建模的代价
+
+生成式模型的核心目标是对观测数据的联合概率分布 $p_{\text{data}}(\mathbf{x})$ 或条件分布 $p_{\text{data}}(\mathbf{y} \mid \mathbf{x})$ 建模。对于自然语言而言，输入序列由离散词元组成，每个词元对应人类在数千年演化中高度压缩的抽象概念，词表大小通常在数万到十余万之间。而在视觉与物理感知领域，传感器直接输出的是连续、高维且充满冗余与随机扰动的像素阵列。将概率密度估计直接施加于像素空间，会引发维度灾难、目标函数错配、梯度稀释与算力爆炸四重代价。
+
+### 1.1.1 像素空间的维度灾难
+
+设一张标准 RGB 彩色图像的分辨率为 $H \times W$，通道数为 $C = 3$，每个像素通道经归一化后取值于连续区间 $[0, 1]$。该图像可表示为一个 $D$ 维欧氏空间中的向量：
+
+$$\mathbf{x} \in [0, 1]^D, \qquad D = H \times W \times C$$
+
+以当前计算机视觉最基础的基准分辨率 $224 \times 224 \times 3$ 计算，单张图像的环境维度（ambient dimension）已达到 $D = 150,528$。若转向高清视频，一帧 $1920 \times 1080 \times 3$ 的画面包含 $6,220,800$ 个像素通道值；一段帧率为 30 fps、时长仅 10 秒的短片，其原始张量维度高达 $1.866 \times 10^9$。
+
+在如此庞大的环境维度下，欧氏空间的几何性质会与三维直觉发生剧烈背离，这一现象在统计学与学习理论中统称为**维度灾难（curse of dimensionality）**。具体表现在以下三个方面。
+
+第一，**采样空间体积的指数级膨胀与样本复杂度崩溃**。假设我们希望用非参数方法在单位超立方体 $[0, 1]^D$ 上以分辨率 $\epsilon \in (0, 1)$ 均匀覆盖状态空间，使任意测试点到最近训练样本的距离不超过 $\epsilon$。所需的最小 $\epsilon$-网（$\epsilon$-covering）基数满足下界：
+
+$$N(\epsilon, [0, 1]^D, \|\cdot\|_\infty) = \left\lceil \frac{1}{2\epsilon} \right\rceil^D$$
+
+即使将每个像素通道粗略量化为 2 个等级（$\epsilon = 1/4$），$224 \times 224$ 的图像空间也包含 $2^{150,528} \approx 10^{45,313}$ 个网格单元，远超可观测宇宙的原子总数（约 $10^{80}$）。从统计极小极大理论（minimax theory）来看，若目标密度函数 $p(\mathbf{x})$ 属于 $s$ 阶 Hölder 光滑函数类，在 $D$ 维空间中以 $L^2$ 误差 $\delta$ 估计该密度所需的样本量 $n$ 满足：
+
+$$n = \Omega\left(\delta^{-\frac{2s + D}{s}}\right)$$
+
+当 $D$ 达到数十万量级时，指数项 $(2s + D)/s$ 使得在原始像素空间中不依赖极强结构先验的密度估计在数学上毫无可行性。
+
+第二，**高维空间的测度集中与距离退化**。考虑 $D$ 维空间中半径为 $R$ 的超球体 $B_D(R)$，其体积公式为：
+
+$$V_D(R) = \frac{\pi^{D/2}}{\Gamma(D/2 + 1)} R^D$$
+
+若将该超球体向内收缩一个极小的比例 $\delta \in (0, 1)$，剩余内核与原球体的体积之比为：
+
+$$\frac{V_D((1-\delta)R)}{V_D(R)} = (1 - \delta)^D \le e^{-\delta D}$$
+
+当 $D = 150,528$、$\delta = 10^{-4}$ 时，$(1 - \delta)^D \approx e^{-15.05} \approx 2.9 \times 10^{-7}$。这意味着超过 $99.99997\%$ 的体积全部集中在距离球面不足万分之一的极薄外壳内。同理，在像素空间中任意两个独立同分布样本的欧氏距离会高度集中于其期望值附近，最大距离与最小距离的相对差异随维度增加趋于零：
+
+$$\lim_{D \to \infty} \frac{\max_i \|\mathbf{x}_i - \mathbf{x}_0\|_2 - \min_i \|\mathbf{x}_i - \mathbf{x}_0\|_2}{\min_i \|\mathbf{x}_i - \mathbf{x}_0\|_2} = 0$$
+
+这一性质直接削弱了像素空间欧氏距离的语义区分力：将一张图像整体向右平移一个像素，或者施加微弱的光照偏移，其像素级 $L^2$ 距离往往远大于两张完全不同类别但背景色相近的图像之间的距离。
+
+第三，**自然图像流形与环境空间的严重失配**。尽管像素张量的环境维度 $D$ 极其庞大，但真实物理世界产生的自然图像并非均匀散布在 $[0, 1]^D$ 中，而是紧密聚集在一个极低维的非线性子流形 $\mathcal{M} \subset [0, 1]^D$ 附近，这就是经典的**流形假设（manifold hypothesis）**。实证研究表明，ImageNet 规模的自然图像流形的内在维度（intrinsic dimension）$d_{\text{int}}$ 通常仅在数十到数百之间，满足 $d_{\text{int}} \ll D$。
+
+![图 1-1 高维像素环境空间与自然语义流形的投影对比](../figures/fig1_1_manifold_projection.png){width=100%}
+
+::: {.content-visible when-format="html"}
+*[查看 / 下载可编辑 SVG 源文件：fig1_1_manifold_projection.svg](../figures/fig1_1_manifold_projection.svg)*
+:::
+
+流形上任意一点 $\mathbf{x} \in \mathcal{M}$ 处的环境空间可以局部正交分解为切空间 $T_{\mathbf{x}}\mathcal{M}$（维数为 $d_{\text{int}}$）与法空间 $N_{\mathbf{x}}\mathcal{M}$（维数为 $D - d_{\text{int}}$）。切空间方向对应具有物理和语义意义的变化，例如物体的刚体运动、相机视角旋转、关节弯曲或光照主方向改变；法空间方向则对应传感器热噪声、压缩伪影以及脱离自然统计规律的高频像素扰动。
+
+对于在像素空间中显式建模概率密度 $p_\theta(\mathbf{x})$ 的生成式模型而言，为了保证概率分布在全空间 $\mathbb{R}^D$ 上合法归一化（$\int_{\mathbb{R}^D} p_\theta(\mathbf{x}) d\mathbf{x} = 1$），模型必须对全部 $D$ 个维度分配概率质量。如果模型在法空间方向上出现微小的方差估计偏差，其对数似然就会受到巨大惩罚。结果是，像素生成模型不得不将绝大部分参数容量和训练步数消耗在刻画 $D - d_{\text{int}}$ 维的法空间噪声与局部高频细节上，而真正决定世界演化规律的 $d_{\text{int}}$ 维语义流形反而只占损失函数中的极小权重。
+
+### 1.1.2 最大似然与重建损失的关系
+
+许多视觉自监督方法并不显式写出复杂的概率密度表达式，而是直接最小化均方误差（MSE）或平均绝对误差（MAE/L1）等像素重建损失。然而从统计决策理论与概率图模型的角度看，确定性像素重建损失本质上是带有极强独立性假设的最大似然估计（Maximum Likelihood Estimation，MLE）。理解这一等价关系，就能看清重建损失为何必然迫使模型陷入像素细节的泥潭。
+
+考虑条件预测任务：给定上下文观测 $\mathbf{x}$（例如图像的可见图块或视频的历史帧），预测目标观测 $\mathbf{y} \in \mathbb{R}^D$（被遮挡的图像块或未来帧）。假设参数为 $\theta$ 的神经网络 $f_\theta(\mathbf{x})$ 输出条件分布的均值，且目标 $\mathbf{y}$ 在给定 $\mathbf{x}$ 时服从各向同性高斯分布：
+
+$$p_\theta(\mathbf{y} \mid \mathbf{x}) = \mathcal{N}\!\left(\mathbf{y};\, f_\theta(\mathbf{x}),\, \sigma^2 \mathbf{I}_D\right) = \frac{1}{(2\pi \sigma^2)^{D/2}} \exp\!\left(-\frac{\|\mathbf{y} - f_\theta(\mathbf{x})\|_2^2}{2\sigma^2}\right)$$
+
+对训练集 $\{(\mathbf{x}^{(n)}, \mathbf{y}^{(n)})\}_{n=1}^N$ 取负对数似然（Negative Log-Likelihood，NLL）：
+
+$$\mathcal{L}_{\text{NLL}}(\theta) = -\frac{1}{N} \sum_{n=1}^N \log p_\theta(\mathbf{y}^{(n)} \mid \mathbf{x}^{(n)}) = \frac{1}{2\sigma^2 N} \sum_{n=1}^N \|\mathbf{y}^{(n)} - f_\theta(\mathbf{x}^{(n)})\|_2^2 + \frac{D}{2} \log(2\pi \sigma^2)$$
+
+当方差 $\sigma^2$ 视为常数时，最小化负对数似然与最小化均方误差完全等价：
+
+$$\arg\min_\theta \mathcal{L}_{\text{NLL}}(\theta) = \arg\min_\theta \frac{1}{N} \sum_{n=1}^N \|\mathbf{y}^{(n)} - f_\theta(\mathbf{x}^{(n)})\|_2^2$$
+
+同理，若假设条件分布为各向同性拉普拉斯分布 $p_\theta(\mathbf{y} \mid \mathbf{x}) = \prod_{j=1}^D \frac{1}{2b} \exp\!\left(-\frac{|y_j - f_\theta(\mathbf{x})_j|}{b}\right)$，则最大化对数似然等价于最小化 $L^1$ 重建损失：
+
+$$\arg\min_\theta \mathcal{L}_{\text{NLL}}^{\text{Laplace}}(\theta) = \arg\min_\theta \frac{1}{N} \sum_{n=1}^N \|\mathbf{y}^{(n)} - f_\theta(\mathbf{x}^{(n)})\|_1$$
+
+上述推导揭示了像素重建损失背后隐含的两个致命假设。
+
+第一，**条件像素独立性假设**。协方差矩阵 $\sigma^2 \mathbf{I}_D$ 假定在给定上下文 $\mathbf{x}$ 后，目标区域内所有像素 $y_1, y_2, \dots, y_D$ 彼此条件独立。但在真实世界中，相邻像素之间存在极强的空间结构耦合：一旦确定了一辆汽车在下一帧向左移动了 5 个像素，车身上的数千个像素必须同步左移。各向同性高斯假设完全无视这种联合结构，将每个像素的误差独立相加。
+
+第二，**贝叶斯最优预测子的平均化效应**。考察总体期望平方误差 $\mathcal{R}(g) = \mathbb{E}_{(\mathbf{x}, \mathbf{y}) \sim p_{\text{data}}}\!\left[\|\mathbf{y} - g(\mathbf{x})\|_2^2\right]$。在预测值 $g(\mathbf{x})$ 中插入并减去条件期望 $\mu(\mathbf{x}) = \mathbb{E}[\mathbf{y} \mid \mathbf{x}]$，展开平方项：
+
+$$\begin{aligned}
+\mathbb{E}\!\left[\|\mathbf{y} - g(\mathbf{x})\|_2^2\right] &= \mathbb{E}\!\left[\|\mathbf{y} - \mu(\mathbf{x}) + \mu(\mathbf{x}) - g(\mathbf{x})\|_2^2\right] \\
+&= \mathbb{E}\!\left[\|\mathbf{y} - \mu(\mathbf{x})\|_2^2\right] + \mathbb{E}\!\left[\|\mu(\mathbf{x}) - g(\mathbf{x})\|_2^2\right] + 2\,\mathbb{E}\!\left[(\mathbf{y} - \mu(\mathbf{x}))^\top (\mu(\mathbf{x}) - g(\mathbf{x}))\right]
+\end{aligned}$$
+
+利用重期望公式（law of iterated expectations），交叉项满足：
+
+$$\mathbb{E}_{\mathbf{x}}\!\left[\mathbb{E}_{\mathbf{y} \mid \mathbf{x}}\!\left[\mathbf{y} - \mu(\mathbf{x})\right]^\top (\mu(\mathbf{x}) - g(\mathbf{x}))\right] = \mathbb{E}_{\mathbf{x}}\!\left[\mathbf{0}^\top (\mu(\mathbf{x}) - g(\mathbf{x}))\right] = 0$$
+
+因此总风险严格分解为不可约方差与模型偏差之和：
+
+$$\mathcal{R}(g) = \underbrace{\mathbb{E}\!\left[\operatorname{tr}\!\left(\operatorname{Cov}(\mathbf{y} \mid \mathbf{x})\right)\right]}_{\text{不可约条件方差}} + \underbrace{\mathbb{E}\!\left[\|\mathbb{E}[\mathbf{y} \mid \mathbf{x}] - g(\mathbf{x})\|_2^2\right]}_{\text{预测偏差}}$$
+
+由此可知，MSE 损失的唯一贝叶斯最优解是条件期望 $g^*(\mathbf{x}) = \mathbb{E}[\mathbf{y} \mid \mathbf{x}]$（而 $L^1$ 损失的贝叶斯最优解是逐维条件中位数）。在单模态确定性场景下，条件期望与真实样本重合；但只要未来存在多模态不确定性（例如路口车辆既可能左转也可能右转，或背景纹理存在多种合法排列），所有可能画面的像素级算术平均 $\mathbb{E}[\mathbf{y} \mid \mathbf{x}]$ 就会变成一团失去物理合理性的模糊重影。这一问题我们将在第 2.3 节结合能量模型与潜变量做进一步剖析。
+
+即便我们放弃条件独立假设，转而采用自回归模型（如 PixelCNN、ImageGPT）或流模型/扩散模型来建模完整的联合分布 $p_\theta(\mathbf{x}) = \prod_{i=1}^D p_\theta(x_i \mid x_{<i})$，最大似然目标本身依然存在结构性偏差。最大化数据的期望对数似然等价于最小化真实分布到模型分布的前向 KL 散度：
+
+$$\mathbb{E}_{\mathbf{x} \sim p_{\text{data}}}[-\log p_\theta(\mathbf{x})] = H(p_{\text{data}}) + D_{\mathrm{KL}}\!\left(p_{\text{data}} \,\|\, p_\theta\right)$$
+
+前向 KL 散度 $D_{\mathrm{KL}}(p_{\text{data}} \| p_\theta) = \int p_{\text{data}}(\mathbf{x}) \log \frac{p_{\text{data}}(\mathbf{x})}{p_\theta(\mathbf{x})} d\mathbf{x}$ 具有显著的**零避免（zero-avoiding）或模态覆盖（mode-covering）**特性：只要某个真实观测 $\mathbf{x}$ 在数据分布中概率非零，而模型赋予其极低概率 $p_\theta(\mathbf{x}) \to 0$，该点贡献的惩罚 $\log(1/p_\theta(\mathbf{x}))$ 就会趋于正无穷。
+
+这一性质导致了像素空间最大似然估计的一个著名悖论（Theis 等人，2016）：**高对数似然既不保证高视觉样本质量，也不保证优良的语义表征**。因为自然图像的像素级对数似然几乎完全由局部平滑性与高频像素相关性主导——仅仅准确拟合相邻像素间的微弱颜色渐变（例如天空、墙面、草地的局部均值与方差），就能在每维比特数（bits per dimension，BPD）指标上获得极高分数，即便模型对画面中是否存在汽车或行人毫无概念。反过来，一个抓住了物体轮廓与语义结构、但在局部高频像素相位上略有偏差的模型，却会在像素似然上遭受惨重惩罚。
+
+### 1.1.3 高熵细节对梯度的稀释
+
+如果说维度灾难与最大似然的零避免特性是统计层面的结构缺陷，那么**高熵细节对梯度的稀释（gradient dilution）**则是直接作用于神经网络优化过程的动力学顽疾。
+
+自然图像的二维空间功率谱服从近似幂律分布 $S(f) \propto f^{-\alpha}$（其中 $f$ 为空间频率，指数 $\alpha \approx 2$）。低频分量承载物体的宏观轮廓、布局与语义结构，其条件可预测性高；高频分量承载草叶抖动、织物纹理、水面涟漪以及相机传感器的泊松散粒噪声，其空间相关长度极短，条件熵极高。
+
+为了定量刻画高熵像素细节如何破坏共享编码器的梯度更新，考虑如下解析模型。设输入上下文特征为 $\mathbf{x} \in \mathbb{R}^{d_{\text{sem}}}$，服从标准正态分布 $\mathbf{x} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{d_{\text{sem}}})$。目标观测 $\mathbf{y} \in \mathbb{R}^{d_{\text{sem}} + d_{\text{tex}}}$ 由两部分拼接而成：
+
+$$\mathbf{y} = \begin{bmatrix} \mathbf{y}_{\text{sem}} \\ \mathbf{y}_{\text{tex}} \end{bmatrix}, \qquad \mathbf{y}_{\text{sem}} = \mathbf{W}^* \mathbf{x} + \boldsymbol{\epsilon}_{\text{sem}}, \qquad \mathbf{y}_{\text{tex}} \sim \mathcal{N}(\mathbf{0}, \sigma_{\text{tex}}^2 \mathbf{I}_{d_{\text{tex}}})$$
+
+其中 $\mathbf{y}_{\text{sem}} \in \mathbb{R}^{d_{\text{sem}}}$ 是可从上下文预测的语义目标（$\boldsymbol{\epsilon}_{\text{sem}} \sim \mathcal{N}(\mathbf{0}, \sigma_{\text{sem}}^2 \mathbf{I}_{d_{\text{sem}}})$ 为极小的语义不确定性），而 $\mathbf{y}_{\text{tex}} \in \mathbb{R}^{d_{\text{tex}}}$ 是与 $\mathbf{x}$ 统计独立的高熵不可预测纹理细节，且满足维度悬殊条件 $d_{\text{tex}} \gg d_{\text{sem}}$。
+
+现用一个共享线性编码器提取表征 $\mathbf{h} = \mathbf{A}\mathbf{x} \in \mathbb{R}^{d_{\text{sem}}}$，并通过两个解码投影头 $\mathbf{P}_{\text{sem}} \in \mathbb{R}^{d_{\text{sem}} \times d_{\text{sem}}}$ 与 $\mathbf{P}_{\text{tex}} \in \mathbb{R}^{d_{\text{tex}} \times d_{\text{sem}}}$ 在像素空间同时重建 $\mathbf{y}_{\text{sem}}$ 和 $\mathbf{y}_{\text{tex}}$。总像素重建损失为：
+
+$$\mathcal{L}_{\text{pixel}}(\mathbf{A}) = \frac{1}{2} \mathbb{E}\!\left[\|\mathbf{P}_{\text{sem}}\mathbf{A}\mathbf{x} - \mathbf{y}_{\text{sem}}\|_2^2\right] + \frac{1}{2} \mathbb{E}\!\left[\|\mathbf{P}_{\text{tex}}\mathbf{A}\mathbf{x} - \mathbf{y}_{\text{tex}}\|_2^2\right]$$
+
+对编码器参数 $\mathbf{A}$ 求梯度，记来自语义分支的梯度为 $\mathbf{g}_{\text{sem}}$，来自不可预测纹理分支的梯度为 $\mathbf{g}_{\text{tex}}$：
+
+$$\nabla_{\mathbf{A}} \mathcal{L}_{\text{pixel}} = \underbrace{\mathbf{P}_{\text{sem}}^\top \mathbb{E}\!\left[(\mathbf{P}_{\text{sem}}\mathbf{A}\mathbf{x} - \mathbf{y}_{\text{sem}})\mathbf{x}^\top\right]}_{\mathbf{g}_{\text{sem}}} + \underbrace{\mathbf{P}_{\text{tex}}^\top \mathbb{E}\!\left[(\mathbf{P}_{\text{tex}}\mathbf{A}\mathbf{x} - \mathbf{y}_{\text{tex}})\mathbf{x}^\top\right]}_{\mathbf{g}_{\text{tex}}}$$
+
+利用有限批量（batch size 为 $N$）计算经验梯度时，$\mathbf{g}_{\text{tex}}$ 包含两项极具破坏力的分量：
+
+$$\hat{\mathbf{g}}_{\text{tex}} = \underbrace{\left(\mathbf{P}_{\text{tex}}^\top \mathbf{P}_{\text{tex}}\right) \mathbf{A} \left(\frac{1}{N}\mathbf{X}^\top\mathbf{X}\right)}_{\text{各向同性收缩漂移项}} - \underbrace{\frac{1}{N} \mathbf{P}_{\text{tex}}^\top \mathbf{Y}_{\text{tex}}^\top \mathbf{X}}_{\text{高方差随机噪声项}}$$
+
+假设解码头 $\mathbf{P}_{\text{tex}}$ 的元素按方差保持缩放初始化为独立同分布的 $\mathcal{N}(0, 1/d_{\text{sem}})$，则期望矩阵满足 $\mathbb{E}[\mathbf{P}_{\text{tex}}^\top \mathbf{P}_{\text{tex}}] = \frac{d_{\text{tex}}}{d_{\text{sem}}} \mathbf{I}_{d_{\text{sem}}}$。这一简洁公式暴露了像素重建损失下的双重梯度退化机制：
+
+1. **收缩漂移主导**：不可预测纹理像素的期望最优输出为零，因此每多出一个不可预测像素维度，解码器就会对共享表征 $\mathbf{h} = \mathbf{A}\mathbf{x}$ 施加一份指向零点的收缩梯度。其强度正比于维度比 $d_{\text{tex}} / d_{\text{sem}}$。当 $d_{\text{tex}} \gg d_{\text{sem}}$ 时，收缩项的范数以 $\mathcal{O}(d_{\text{tex}} / d_{\text{sem}})$ 的速率增长，彻底淹没量级为 $\mathcal{O}(1)$ 的语义梯度 $\mathbf{g}_{\text{sem}}$。
+2. **随机梯度方差膨胀**：第二项 $\frac{1}{N}\mathbf{P}_{\text{tex}}^\top \mathbf{Y}_{\text{tex}}^\top \mathbf{X}$ 虽为零均值，但其 Frobenius 范数的期望平方正比于 $\frac{d_{\text{tex}} \sigma_{\text{tex}}^2}{N}$。在随机梯度下降（SGD）的每一步迭代中，不可预测的高熵残差将大量无效方差注入参数更新方向，迫使优化器大幅降低学习率或极度拉长训练周期。
+
+![图 1-2 像素重建模型与表征预测模型 (JEPA) 的梯度回传对比](../figures/fig1_2_gradient_dilution.png){width=100%}
+
+::: {.content-visible when-format="html"}
+*[查看 / 下载可编辑 SVG 源文件：fig1_2_gradient_dilution.svg](../figures/fig1_2_gradient_dilution.svg)*
+:::
+
+下面通过一段可独立运行的 NumPy 数值实验代码，定量验证不可预测纹理维度 $d_{\text{tex}}$ 从 $0$ 增加到 $4096$ 时，共享编码器梯度信噪比（Gradient SNR，定义为 $10 \log_{10}(\|\mathbf{g}_{\text{sem}}\|_F^2 / \|\mathbf{g}_{\text{tex}}\|_F^2)$）与梯度方向余弦相似度 $\cos(\mathbf{g}_{\text{sem}}, \mathbf{g}_{\text{tot}})$ 的急剧恶化过程。
+
+```python
+import numpy as np
+
+def simulate_gradient_snr(
+    d_sem: int = 16,
+    d_tex_list: tuple[int, ...] = (0, 64, 256, 1024, 4096),
+    n_samples: int = 2000,
+    sigma_sem: float = 0.1,
+    sigma_tex: float = 1.0,
+    seed: int = 42,
+):
+    """定量模拟高熵不可预测像素维度对共享编码器梯度的稀释效应。"""
+    rng = np.random.default_rng(seed)
+    W_true = rng.normal(0.0, 1.0 / np.sqrt(d_sem), size=(d_sem, d_sem))
+    A = 0.5 * np.eye(d_sem)          # 共享编码器初始权重
+    P_sem = np.eye(d_sem)            # 语义解码投影
+
+    X = rng.normal(0.0, 1.0, size=(n_samples, d_sem))
+    H = X @ A.T
+    Y_sem = X @ W_true.T + rng.normal(0.0, sigma_sem, size=(n_samples, d_sem))
+    err_sem = (H @ P_sem.T) - Y_sem
+    grad_sem = (err_sem @ P_sem).T @ X / n_samples
+    grad_sem_norm = float(np.linalg.norm(grad_sem, "fro"))
+
+    results = []
+    for d_tex in d_tex_list:
+        if d_tex == 0:
+            results.append((d_tex, grad_sem_norm, 0.0, float("inf"), 1.0))
+            continue
+        # 方差保持初始化的纹理像素解码投影 P_tex
+        P_tex = rng.normal(0.0, 1.0 / np.sqrt(d_sem), size=(d_tex, d_sem))
+        Y_tex = rng.normal(0.0, sigma_tex, size=(n_samples, d_tex))
+        err_tex = (H @ P_tex.T) - Y_tex
+        grad_tex = (err_tex @ P_tex).T @ X / n_samples
+        grad_tex_norm = float(np.linalg.norm(grad_tex, "fro"))
+
+        grad_total = grad_sem + grad_tex
+        snr_db = 10.0 * np.log10((grad_sem_norm ** 2) / (grad_tex_norm ** 2))
+        cos_sim = float(
+            np.sum(grad_sem * grad_total)
+            / (grad_sem_norm * np.linalg.norm(grad_total, "fro"))
+        )
+        results.append((d_tex, grad_sem_norm, grad_tex_norm, snr_db, cos_sim))
+    return results
+
+if __name__ == "__main__":
+    for d_tex, g_sem, g_tex, snr_db, cos_sim in simulate_gradient_snr():
+        print(
+            f"d_tex={d_tex:4d} | ||g_sem||={g_sem:.4f} | "
+            f"||g_tex||={g_tex:.4f} | SNR={snr_db:7.2f} dB | cos={cos_sim:.4f}"
+        )
+```
+
+上述代码在固定随机种子 `seed=42` 下的精确执行结果汇总如下表：
+
+| 不可预测纹理维度 $d_{\text{tex}}$ | 语义梯度范数 $\|\mathbf{g}_{\text{sem}}\|_F$ | 纹理梯度范数 $\|\mathbf{g}_{\text{tex}}\|_F$ | 梯度信噪比 SNR (dB) | 真实与总梯度余弦相似度 |
+| :---: | :---: | :---: | :---: | :---: |
+| 0（纯表征预测） | 4.3762 | 0.0000 | $+\infty$ | 1.0000 |
+| 64 | 4.3762 | 9.8009 | $-7.00$ | 0.7193 |
+| 256 | 4.3762 | 32.2941 | $-17.36$ | 0.5897 |
+| 1024 | 4.3762 | 130.3865 | $-29.48$ | 0.5187 |
+| 4096 | 4.3762 | 523.0911 | $-41.55$ | 0.5093 |
+
+数据清晰地展示了梯度稀释的严峻程度：仅当不可预测纹理维度达到 $4096$（尚不足一张 $64 \times 64$ 灰度图）时，来自高熵纹理的梯度范数便达到语义梯度的 $119.5$ 倍，梯度信噪比骤降至 $-41.55\text{ dB}$。更值得注意的是，余弦相似度并非趋近于零而是停滞在 $0.509$ 附近——这正是因为 $\mathbf{A} = 0.5\mathbf{I}$ 时，$\mathbf{g}_{\text{sem}}$ 中也包含部分指向 $\mathbf{A}$ 的收缩分量，而纹理分支强加的巨量各向同性收缩将优化轨迹牢牢拽向零点，使编码器难以沿着真正区分语义特征的切空间方向前进。
+
+### 1.1.4 计算成本的量化估计
+
+像素级预测的第四重代价体现在工程算力、显存带宽与推理延迟上。在当前以 Transformer 为主流骨干的架构下，计算复杂度对序列长度（token 数量）呈二次增长。将任务从表征预测扩展到像素生成，会在空间分辨率、时间长度和迭代采样步数三个维度上同时放大计算开销。
+
+考虑标准 Vision Transformer 骨干网 ViT-Large（隐藏维度 $d = 1024$，层数 $L = 24$，前馈网络扩展比 $4\times$）。对于长度为 $N$ 的 token 序列，单层 Transformer 的矩阵乘加浮点运算量（FLOPs，按 $1\text{ MAC} = 2\text{ FLOPs}$ 统计）由多头自注意力投影（$8Nd^2$）、注意力分数与加权求和（$4N^2d$）以及两层 MLP（$16Nd^2$）组成，整个 $L$ 层网络单次前向传播的理论计算量为：
+
+$$\mathrm{FLOPs}_{\text{fwd}}(N, d, L) = L \cdot \left(24 N d^2 + 4 N^2 d\right)$$
+
+在反向传播阶段，梯度计算约消耗前向传播 $2$ 倍的浮点运算，因此包含梯度回传的单步训练开销约为 $3 \times \mathrm{FLOPs}_{\text{fwd}}$；而带有停止梯度（stop-gradient）的分支仅执行前向推理，开销为 $1 \times \mathrm{FLOPs}_{\text{fwd}}$。
+
+我们分别在**静态图像**与**短视频片段**两个典型场景下进行精确核算：
+
+1. **静态图像场景（$224 \times 224$，块大小 $16 \times 16$，总序列长度 $N = 196$）**：
+   - **MAE（ViT-L）**：编码器仅处理 $25\%$ 可见块（$N_{\text{vis}} = 49$），单次前向仅需 $29.83\text{ GFLOPs}$；轻量像素解码器（$L=8, d=512$）处理全部 $196$ 个 token，前向需 $10.49\text{ GFLOPs}$。单次训练迭代（前向加反向）约 $120.98\text{ GFLOPs}$。
+   - **I-JEPA（ViT-L）**：上下文编码器处理约 $35\%$ 可见块（$N_{\text{ctx}} = 69$），前向需 $42.14\text{ GFLOPs}$；目标编码器以无梯度模式处理完整图像（$196$ 个 token），前向需 $122.16\text{ GFLOPs}$；轻量预测器（$L=12, d=384$）并行预测 $4$ 个目标块，前向共需 $18.46\text{ GFLOPs}$。单步训练总计约 $303.98\text{ GFLOPs}$。
+   - 表面上看，I-JEPA 单步算力约为 MAE 的 $2.5$ 倍；但正因为脱离了像素重建带来的梯度稀释，I-JEPA 在 ImageNet 上往往只需 $300\sim 600$ 个 epoch 即可收敛出高质量线性可分特征，而像素级 MAE 通常需要 $1600$ 个 epoch 才能达到相近的微调性能（且线性探测精度仍明显落后）。按达到同等语义表征质量的总训练浮点运算量计，I-JEPA 反而具备显著优势。
+
+2. **视频理解与预测场景（$16$ 帧，$224 \times 224$，时空管块 $2 \times 16 \times 16$，总序列长度 $N = 8 \times 196 = 1568$）**：
+   - 当任务转向未来预测或机器人实时规划时，像素/潜空间视频扩散模型（以同等规模 DiT-L 为例，$d=1024, L=24$）单次去噪前向传播需要 $1,188.73\text{ GFLOPs}$（约 $1.19\text{ TFLOPs}$）。为了生成一条清晰连贯的未来视频轨迹，扩散模型通常需要 $K = 20 \sim 50$ 步迭代去噪（NFE），按 $50$ 步计，仅**单次轨迹推演**就需要高达 **$59.44\text{ TFLOPs}$**，若在模型预测控制（MPC）中并行评估 $100$ 条候选动作序列，单步决策算力将飙升至近 $6\text{ PFLOPs}$，完全无法满足毫秒级实时控制需求。
+   - 相比之下，基于表征空间预测的 V-JEPA 在 $90\%$ 极高时空掩码率下训练时，上下文编码器仅处理 $157$ 个可见管块，单步完整训练仅需 $1.82\text{ TFLOPs}$；而在推理规划阶段，只需一次前向编码（$1.19\text{ TFLOPs}$）加上极轻量级的潜空间预测器推演，便可瞬间完成对未来多步语义状态的评估，推理算力较 $50$ 步视频扩散模型降低超过一个数量级。
+
+下表汇总了四种代表性范式在预测空间、计算瓶颈与可扩展性上的系统对比：
+
+| 建模范式 | 预测目标空间 | 单次推理迭代步数 | 像素解码器开销 | 长视频扩展瓶颈 | 实时规划适用性 |
+| :--- | :--- | :---: | :---: | :--- | :---: |
+| 像素自回归（如 ImageGPT） | 离散像素/颜色索引 | $O(H \cdot W \cdot T)$ | 无独立解码器，主干逐像素解码 | 序列长度爆炸，串行生成极慢 | 极低 |
+| 视频扩散模型（如 DiT） | 像素或高维 VAE 潜空间 | $20 \sim 50$ 步去噪 | 需完整 VAE 解码器恢复像素 | 多步采样导致规划延迟过高 | 低 |
+| 掩码自编码器（MAE） | 归一化原始像素块 | $1$ 步前向 | 中等（需重构全部被掩码像素） | 梯度受高频背景纹理严重稀释 | 中等（需微调） |
+| 联合嵌入预测（JEPA） | 抽象表征空间 | $1$ 步前向 | **无像素解码器**，仅轻量预测器 | 仅需编码低冗余语义表征 | **高** |
+
+由此可见，无论是从高维几何的统计下界、最大似然的零避免偏差，还是从梯度信噪比与视频推演的算力账单来看，在像素空间中直接预测未来都是一条边际收益急剧递减的技术路线。要想让机器真正具备对物理世界的理解与规划能力，必须将预测的战场从像素空间彻底转移到抽象的表征空间。
+
+
+## 1.2 “理解”与“重建”的区别
+
+在深度学习的早期直觉中，人们常将物理学家理查德·费曼的名言“凡我不能创造的，我就不理解（What I cannot create, I do not understand）”直接套用到表征学习上，认为只要一个神经网络能把遮挡的图像或未来的视频逐像素还原出来，它就必然理解了其中的物理规律与语义结构。然而，工程实践与信息论分析反复证明，**精确重建既不是理解的必要条件，也不是理解的充分条件**。一台复印机可以毫厘不差地重建整页微积分教材，但它对极限与导数一无所知；一位经验丰富的外科医生无法凭记忆一笔一画地复刻病人的 CT 断层像素阵列，却能瞬间精准定位病灶并制定手术路径。
+
+本节从统计推断中的充分统计量、信息瓶颈理论、群论视角下的不变性与等变性，以及可预测信息的分解出发，严格界定“理解”与“重建”在数学目标上的根本分歧。
+
+### 1.2.1 充分统计量与信息瓶颈
+
+设随机变量 $\mathbf{x} \in \mathcal{X}$ 表示当前可观测的原始感知输入（例如视觉帧），$\mathbf{y} \in \mathcal{Y}$ 表示我们真正关心的下游语义变量或未来状态（例如物体类别、空间位置、运动趋势或任务奖励）。任何表征学习系统的本质，都是构造一个确定性或随机性编码映射 $p(\mathbf{z} \mid \mathbf{x})$，将原始输入压缩为内部表征 $\mathbf{z} \in \mathcal{Z}$。
+
+按照马尔可夫链关系 $\mathbf{y} \leftrightarrow \mathbf{x} \rightarrow \mathbf{z}$，数据处理不等式（Data Processing Inequality，DPI）严格规定了表征所能携带的目标信息上限：
+
+$$I(\mathbf{z}; \mathbf{y}) \le I(\mathbf{x}; \mathbf{y})$$
+
+如果表征 $\mathbf{z} = T(\mathbf{x})$ 能够使上述不等式取等号，即：
+
+$$I(T(\mathbf{x}); \mathbf{y}) = I(\mathbf{x}; \mathbf{y})$$
+
+则称 $T(\mathbf{x})$ 是 $\mathbf{x}$ 关于目标 $\mathbf{y}$ 的**充分统计量（sufficient statistic）**。这意味着一旦获知了表征 $T(\mathbf{x})$，原始输入 $\mathbf{x}$ 中就不再包含任何关于 $\mathbf{y}$ 的额外信息，条件分布满足 $p(\mathbf{y} \mid \mathbf{x}, T(\mathbf{x})) = p(\mathbf{y} \mid T(\mathbf{x}))$。
+
+然而，恒等映射 $T(\mathbf{x}) = \mathbf{x}$ 本身显然也是一个充分统计量，但它毫无抽象能力，保留了全部冗余像素与噪声。在所有充分统计量中，真正对应“理解”的是**最小充分统计量（minimal sufficient statistic）** $T^*(\mathbf{x})$：它在完整保留预测 $\mathbf{y}$ 所需信息的约束下，最大化地丢弃无关信息，即求解如下变分优化问题：
+
+$$T^* = \arg\min_{T:\; I(T(\mathbf{x}); \mathbf{y}) = I(\mathbf{x}; \mathbf{y})} I(\mathbf{x}; T(\mathbf{x}))$$
+
+在连续高维数据中，严格满足等式约束通常不可行，纳夫塔利·蒂什比（Naftali Tishby）等人由此提出了著名的**信息瓶颈（Information Bottleneck，IB）**原理，将上述约束优化松弛为拉格朗日泛函极小化：
+
+$$\min_{p(\mathbf{z} \mid \mathbf{x})} \; \mathcal{L}_{\text{IB}}\!\left[p(\mathbf{z} \mid \mathbf{x})\right] = \underbrace{I(\mathbf{x}; \mathbf{z})}_{\text{表征复杂度（压缩惩罚）}} - \beta \underbrace{I(\mathbf{z}; \mathbf{y})}_{\text{任务相关性（预测收益）}}$$
+
+其中拉格朗日乘子 $\beta > 0$ 控制着压缩程度与预测精度之间的权衡。利用互信息的链式法则，我们可以将表征携带的总输入信息 $I(\mathbf{x}; \mathbf{z})$ 精确分解为有用信息与冗余干扰信息两部分：
+
+$$I(\mathbf{x}; \mathbf{z}) = I(\mathbf{z}; \mathbf{y}) + \underbrace{I(\mathbf{x}; \mathbf{z} \mid \mathbf{y})}_{\text{多余的干扰信息（nuisance information）}}$$
+
+将这一分解代入信息瓶颈目标，得到：
+
+$$\mathcal{L}_{\text{IB}} = I(\mathbf{x}; \mathbf{z} \mid \mathbf{y}) - (\beta - 1) I(\mathbf{z}; \mathbf{y})$$
+
+当 $\beta > 1$ 时，信息瓶颈原则清晰地指明了优质表征必须同时达成的两个目标：第一，最大化表征对目标的预测互信息 $I(\mathbf{z}; \mathbf{y})$；第二，将条件互信息 $I(\mathbf{x}; \mathbf{z} \mid \mathbf{y})$ 压缩至零，彻底剥离对预测 $\mathbf{y}$ 毫无帮助的干扰变量。
+
+现在，用同一套信息论标尺来审视**像素重建自编码器（Reconstruction Autoencoder）**。在自编码器中，预测目标退化为输入本身，即 $\mathbf{y} = \mathbf{x}$。此时重建损失最小化等价于最大化互信息 $I(\mathbf{z}; \mathbf{x})$（更准确地说，是在变分下界上逼近输入熵 $H(\mathbf{x})$）。将其与信息瓶颈目标对比，二者的矛盾一目了然：
+
+- **重建模型**试图最大化 $I(\mathbf{x}; \mathbf{z})$，强迫表征 $\mathbf{z}$ 记住输入 $\mathbf{x}$ 的全部比特，包括与任务无关的光照微扰、背景噪声与局部高频相位，结果是 $I(\mathbf{x}; \mathbf{z} \mid \mathbf{y})$ 被推向极大值。
+- **表征预测模型（如 JEPA）**则把预测目标设定为另一时空视图或未来片段的抽象表征 $\mathbf{s}_y$，它天然抑制无关干扰项 $I(\mathbf{x}; \mathbf{z} \mid \mathbf{s}_y)$，使表征空间逼近信息瓶颈曲线的最优帕累托前沿。
+
+![图 1-3 信息论维恩图：输入 H(x)、目标 H(y) 与表征 z 的信息覆盖关系](../figures/fig1_3_information_venn.png){width=100%}
+
+::: {.content-visible when-format="html"}
+*[查看 / 下载可编辑 SVG 源文件：fig1_3_information_venn.svg](../figures/fig1_3_information_venn.svg)*
+:::
+
+从率失真理论（Rate-Distortion Theory）的视角看，这一区别同样清晰。香农率失真函数定义为在给定失真度量 $d(\mathbf{x}, \hat{\mathbf{x}})$ 且平均失真不超过 $D_{\max}$ 的前提下，所需的最小编码比特率：
+
+$$R(D_{\max}) = \min_{p(\hat{\mathbf{x}} \mid \mathbf{x}):\; \mathbb{E}[d(\mathbf{x}, \hat{\mathbf{x}})] \le D_{\max}} I(\mathbf{x}; \hat{\mathbf{x}})$$
+
+像素重建模型使用的失真函数 $d_{\text{pixel}}(\mathbf{x}, \hat{\mathbf{x}}) = \|\mathbf{x} - \hat{\mathbf{x}}\|_2^2$ 对所有像素频率一视同仁，因而只能在极高的码率 $R$ 下换取低失真；而语义理解关心的是任务失真 $d_{\text{sem}}(\mathbf{y}, \hat{\mathbf{y}})$，它在极低的码率下就能将语义失真压至接近零。强行用像素失真去训练语义编码器，无异于用衡量无损压缩软件的指标去考评一位物理学家对运动定律的掌握程度。
+
+### 1.2.2 不变性与等变性
+
+理解物理世界不仅涉及“丢弃什么信息”，还涉及“以何种几何结构保留信息”。群论（Group Theory）为我们提供了描述这两种能力的精确语言：**不变性（invariance）**与**等变性（equivariance）**。
+
+设 $G$ 为作用于输入空间 $\mathcal{X}$ 的变换群（例如二维平移群 $T(2)$、三维旋转群 $SO(3)$、缩放群、光照亮度变换群或微小的背景纹理扰动群）。群元素 $g \in G$ 作用于输入 $\mathbf{x}$ 记为 $g \cdot \mathbf{x}$。考虑一个编码映射 $f: \mathcal{X} \to \mathcal{Z}$：
+
+1. **不变性（Invariance）**：若对所有 $g \in G$ 与 $\mathbf{x} \in \mathcal{X}$，均有
+   $$f(g \cdot \mathbf{x}) = f(\mathbf{x})$$
+   则称映射 $f$ 关于群 $G$ 是不变的。不变性意味着编码器将同一轨道（orbit）$\{g \cdot \mathbf{x} : g \in G\}$ 上的所有观测折叠为表征空间中的同一个点，从而彻底消除该变换群的影响。
+
+2. **等变性（Equivariance）**：若存在群 $G$ 在表征空间 $\mathcal{Z}$ 上的一个群表示（group representation）$\rho: G \to \mathrm{GL}(\mathcal{Z})$（满足 $\rho(g_1 g_2) = \rho(g_1)\rho(g_2)$），使得对所有 $g \in G$ 与 $\mathbf{x} \in \mathcal{X}$，均有
+   $$f(g \cdot \mathbf{x}) = \rho(g)\, f(\mathbf{x})$$
+   则称映射 $f$ 关于群 $G$ 是等变的。当 $\rho(g) = \mathbf{I}$（平凡表示）时，等变性退化为不变性。等变性意味着输入空间的物理变换在表征空间中对应一个结构化、可预测的线性或简单非线性算子 $\rho(g)$。
+
+在真实世界的视觉感知与决策中，作用于观测数据的变换群可以自然划分为两类：
+
+- **干扰变换群 $G_{\text{nuisance}}$**：包括传感器噪点、白平衡偏移、局部阴影闪烁、微小的相机抖动、树叶随风晃动等。这些变换不改变物理实体的身份、位置与因果规律，理想的世界表征应对 $G_{\text{nuisance}}$ 保持**高度不变性**。
+- **结构/动作变换群 $G_{\text{struct}}$**：包括物体的三维平移与旋转、机械臂关节角度变化、相机自车运动、时间推进等。这些变换直接决定了空间几何关系与动作后果，理想的世界表征应对 $G_{\text{struct}}$ 保持**清晰的等变性**，使得预测器只需在潜空间中施加对应于动作 $a \in G_{\text{struct}}$ 的算子 $\rho(a)$，就能推演出下一时刻的表征状态 $f(a \cdot \mathbf{x}) = \rho(a) f(\mathbf{x})$。
+
+用“不变性—等变性”双轴审视现有自监督范式，可以立刻发现它们各自的结构性偏斜：
+
+- **像素重建模型（如 MAE、像素自编码器）处于“过度等变”极端**：为了逐像素还原原图，解码器需要知道每一处光照微扰、背景噪点和边缘相位。因此编码器被迫对几乎所有干扰变换 $G_{\text{nuisance}}$ 都保持近似可逆的等变性，无法形成干净的语义不变子空间。这正是 MAE 冻结特征在线性分类任务上表现明显弱于对比学习与 JEPA 的根源。
+- **强增强对比学习（如 SimCLR、MoCo）则容易滑向“过度不变”极端**：这类方法通过人为构造激进的数据增强（大幅随机裁剪、颜色抖动、高斯模糊、水平翻转）来定义正样本对，并强行拉近两个增强视图的全局特征向量。结果是编码器对位置、尺度、颜色乃至物体朝向都产生了盲目不变性。如果下游任务需要判断“红绿灯是红还是绿”、“杯子朝左还是朝右”或“机械臂距离目标还有几厘米”，这种过度折叠的表征反而会丢失关键几何信息。
+
+![图 1-4 不同建模范式在“干扰不变性”与“结构等变性”二维平面上的位置](../figures/fig1_4_invariance_equivariance.png){width=100%}
+
+::: {.content-visible when-format="html"}
+*[查看 / 下载可编辑 SVG 源文件：fig1_4_invariance_equivariance.svg](../figures/fig1_4_invariance_equivariance.svg)*
+:::
+
+JEPA 的精妙之处在于它不依赖人工构造的颜色扭曲或极端裁剪来强行注入全局不变性，而是利用**空间块状掩码**或**时间跨度预测**，将位置坐标或动作条件显式输入给预测器。这样，编码器在预测远距离目标块或未来帧表征时，自然学会丢弃无法跨越时空边界预测的 $G_{\text{nuisance}}$ 高频干扰，同时精准保留支撑空间推理与运动外推的 $G_{\text{struct}}$ 等变几何结构。
+
+### 1.2.3 可预测信息与不可预测噪声
+
+前两节从静态编码和群变换的视角区分了理解与重建，现在我们引入时间或空间上下文的动态视角。对于任意上下文观测 $\mathbf{x}$（如过去 $t$ 帧视频或图像的可见上下文块）与目标观测 $\mathbf{y}$（如未来帧或被掩码的目标区域），根据香农熵的基本恒等式，目标观测的总不确定性（总熵）可以无损分解为两项之和：
+
+$$H(\mathbf{y}) = \underbrace{I(\mathbf{x}; \mathbf{y})}_{\text{可预测信息（Predictive Information）}} + \underbrace{H(\mathbf{y} \mid \mathbf{x})}_{\text{不可预测的条件熵（Irreducible Uncertainty）}}$$
+
+物理学家威廉·比亚莱克（William Bialek）等人曾指出，对于一个复杂动态系统而言，**可预测信息 $I(\mathbf{x}; \mathbf{y})$** 才是衡量系统内在复杂度与物理规律丰富度的核心指标，而非原始数据的总熵 $H(\mathbf{y})$。纯白噪声序列具有最大的总熵 $H(\mathbf{y})$，但其可预测信息 $I(\mathbf{x}; \mathbf{y}) = 0$，不包含任何规律；完全静止的画面总熵与可预测信息皆为零；只有处于“秩序与混沌边缘”的真实物理世界，才同时拥有庞大的不可预测微扰 $H(\mathbf{y} \mid \mathbf{x})$ 和结构高度丰富的可预测宏观规律 $I(\mathbf{x}; \mathbf{y})$。
+
+进一步考察自然界中 $H(\mathbf{y} \mid \mathbf{x})$ 的物理来源，它主要由三部分构成：
+
+1. **偶然不确定性（Aleatoric Uncertainty）**：物理微观层面的热涨落、大气湍流、传感器光子散粒噪声，以及多智能体环境中其他主体尚未做出的自由决策。
+2. **部分可观测性（Partial Observability）**：当前视野之外的遮挡区域突然驶出的车辆、画面外吹来的一阵阵风，这些信息在逻辑上根本不存在于当前上下文 $\mathbf{x}$ 中。
+3. **混沌微观动力学（Chaotic Micro-dynamics）**：即使底层服从确定性牛顿力学，像液体飞溅、织物褶皱、树冠摇曳这类具有正李雅普诺夫指数（positive Lyapunov exponent）的混沌系统，其初始状态的微小测量误差也会在极短时间内指数级放大，使像素级精确预测在物理上不可行。
+
+如果一个模型试图在原始观测空间中预测 $\mathbf{y}$，它所面对的损失函数下界被巨大的条件熵 $H(\mathbf{y} \mid \mathbf{x})$ 牢牢锁死。相反，假设我们引入一个表征映射 $\mathbf{s}_x = E_\theta(\mathbf{x})$ 与 $\mathbf{s}_y = E_\xi(\mathbf{y})$，并在表征空间中预测 $\mathbf{s}_y$。此时目标表征的熵分解为：
+
+$$H(\mathbf{s}_y) = I(\mathbf{s}_x; \mathbf{s}_y) + H(\mathbf{s}_y \mid \mathbf{s}_x)$$
+
+JEPA 的核心思想可以用这一恒等式极为精炼地概括：**通过学习编码器 $E_\xi$，主动将高维观测 $\mathbf{y}$ 投影到一个抽象子空间 $\mathbf{s}_y$ 上，使得条件熵 $H(\mathbf{s}_y \mid \mathbf{s}_x)$ 尽可能接近于零，同时阻止总熵 $H(\mathbf{s}_y)$ 坍塌为零**。
+
+换句话说，JEPA 允许编码器合法地“选择忽略什么”：凡是无法由上下文 $\mathbf{x}$ 预测的高熵微观细节（$H(\mathbf{y} \mid \mathbf{x})$ 的主体），编码器都可以将其映射掉，从而让预测误差 $\|\hat{\mathbf{s}}_y - \mathbf{s}_y\|$ 真正收敛至极小值；而凡是可以跨空间或跨时间稳定延续的宏观结构、物体身份、物理动量与因果状态（$I(\mathbf{x}; \mathbf{y})$ 的主体），编码器则必须将其忠实编码进 $\mathbf{s}_y$ 中，以满足防坍塌机制对表征信息量（熵或方差）的下界要求。
+
+这一原则与理论神经科学中的**慢特征分析（Slow Feature Analysis，SFA）**以及**预测编码（Predictive Coding）**理论高度共鸣。在生物视觉皮层中，视网膜接收到的光信号随眼球微颤和光线闪烁剧烈变化，但高级视皮层（如颞下皮层 IT）神经元的放电模式却在数百毫秒的时间尺度上保持平滑稳定——大脑通过层级非线性变换，滤除了高频不可预测的感官噪声，提取出随时间缓慢演化、高度可预测的物体与场景表征。JEPA 正是在深度学习架构中对这一机制的工程化与数学化实现。
+
+### 1.2.4 思想实验
+
+抽象的数学分解有时难以立刻转化为工程直觉。下面通过三个具体的思想实验，对比像素预测与表征预测在面对真实物理世界时的行为差异。
+
+#### 思想实验一：风中树叶与自动驾驶决策
+
+设想一辆自动驾驶汽车正沿着林荫大道行驶，前方 20 米处的人行横道旁站着一名正在低头看手机的行人，道路两侧是茂密的梧桐树，此时一阵 4 级微风吹过，数万片树叶剧烈摇晃，路面斑驳的树影随之高频闪烁。车载前视摄像头以 30 fps 采集高清视频。
+
+现在对比两个世界模型的训练过程：
+
+- **模型 A（像素级未来帧预测模型）**：它的任务是给定过去 1 秒的视频，逐像素预测未来 1 秒的画面。在整幅画面中，行人只占不到 $1.5\%$ 的像素面积，而摇曳的树冠、路面闪烁的树影和粗糙的沥青颗粒占据了超过 $70\%$ 的像素面积，且贡献了超过 $95\%$ 的逐帧像素变化方差。无论模型 A 使用均方误差还是扩散去噪目标，绝大部分反向传播梯度都来自“第 14,231 片树叶下一帧究竟向左偏了 2 个像素还是向右偏了 3 个像素”。为了压低损失，模型 A 要么把树冠和地面糊成一片均值灰色（MSE 模式），要么耗费数十亿参数去学习一套逼真的树叶随风飘动纹理合成器（扩散模式）。至于行人是否会在半秒后迈出左脚踏上车道，在像素损失函数里仅仅是微不足道的尾数。
+- **模型 B（JEPA 表征预测模型）**：它的任务是在抽象表征空间中预测未来 1 秒的场景状态。由于树叶的微观抖动属于典型的混沌高熵细节（给定过去无法确定性预测），目标编码器迅速发现：只要在表征中保留树叶的微观相位，预测器就必然产生巨大误差；而如果把树冠整体抽象为“道路右侧存在静态乔木边界”，将高频抖动从表征中剔除，预测误差就会断崖式下降。与此同时，为了防止表征坍塌为常数，编码器必须保留画面中真正具有高度跨时间可预测性的信息——自车速度、车道线几何曲率、前方行人的躯干朝向、步态相位与相对距离。最终，模型 B 用极小的表征维度和算力，精准捕获了安全驾驶所需的全部因果要素。
+
+#### 思想实验二：博尔赫斯的 1:1 比例尺地图
+
+阿根廷作家豪尔赫·路易斯·博尔赫斯（Jorge Luis Borges）在极短篇《论科学的严谨》中描绘过一个荒诞的帝国：那里的制图师技艺精湛到极致，最终绘制出了一张与帝国领土面积完全相等、比例尺严格为 $1:1$、每一块砖石都一一对应的巨型地图。后代子孙发现这张地图毫无用处，因为展开它就等于重新走一遍整个帝国，最终只能任其在风沙中碎裂。
+
+像素空间的生成式世界模型，在某种意义上正试图在神经网络内部构建一张物理世界的 $1:1$ 地图。地图之所以能指导人类规划路线，恰恰不是因为它保留了地面上每一粒沙石的像素细节，而是因为它**刻意丢弃了 99.99% 的无关信息**，仅保留了道路拓扑连通性、里程距离与关键地标。在机器学习的语境下，**压缩与遗忘不是表征的缺陷，而是抽象与泛化的前提**。当一个智能体需要在 50 毫秒内评估十条不同的避障轨迹时，它需要的是一张抽象的拓扑与动力学“地图”（表征空间），而不是把十条轨迹全部渲染成 4K 高清电影再逐帧审视。
+
+#### 思想实验三：抛硬币与台球碰撞
+
+第三个思想实验用于澄清一个常见误解：脱离像素空间是否意味着忽视细节？答案取决于该细节是**不可预测的偶然噪声**，还是**决定宏观演化的关键微扰**。
+
+对比两个物理场景：
+
+1. **高空抛硬币**：一枚硬币从手指弹出，在空中旋转数十圈后落入桌面。在普通摄像头的时空分辨率下，初始角速度与空气阻力的极微小测量误差决定了硬币最终是正面朝上还是反面朝上。在落定前的瞬间，正反面结果具有 $1\text{ bit}$ 不可约条件熵。任何确定性预测器都不应被惩罚“没有猜中正反面”；合理的表征只需编码“硬币正在旋转、即将以等概率落于正/反两面”。
+2. **台球桌上的击球碰撞**：母球以明确的速度与击球点撞向目标球。虽然桌面绒布纤维的纹理（高频像素）对碰撞结果毫无影响，但母球边缘与目标球接触的**毫米级几何位置**却决定性地改变了目标球飞出的角度（宏观未来状态）。
+
+JEPA 的表征学习机制恰好能区分这两类“细节”：绒布纹理既不影响未来帧的宏观状态，自身也难以跨时空重构，因此被编码器过滤；而母球与目标球的精确相对几何位置，虽然在原始图像中只占极少数像素，却是预测未来多帧球体轨迹的**最小充分统计量**，编码器为了最小化未来表征的预测误差，被迫对这类具有强因果决定力的关键几何细节赋予极高分辨率的编码精度。这正是表征预测与盲目低通滤波（如简单高斯模糊）的本质区别：低通滤波机械地丢弃所有高频像素，而 JEPA 根据**跨时空可预测性**动态决定哪些高频细节值得保留、哪些应当舍弃。
+
+
+## 1.3 自监督学习的演进脉络
+
+JEPA 并非凭空诞生的孤立构想，它是自监督学习（Self-Supervised Learning，SSL）在过去十余年间不断暴露瓶颈、反复迭代后的必然产物。理解自监督学习从手工前置任务、实例对比学习、像素/词元掩码建模，再到联合嵌入预测的四个阶段，不仅能看清 JEPA 继承了哪些经过验证的工程精华，也能准确把握它究竟解决了前代范式未能攻克的哪些结构性难题。
+
+![图 1-5 自监督学习四代范式的演进脉络](../figures/fig1_5_ssl_evolution.png){width=100%}
+
+::: {.content-visible when-format="html"}
+*[查看 / 下载可编辑 SVG 源文件：fig1_5_ssl_evolution.svg](../figures/fig1_5_ssl_evolution.svg)*
+:::
+
+### 1.3.1 前置任务时代
+
+在 2014 至 2018 年间，视觉自监督学习的核心思路是设计各类**手工前置任务（handcrafted pretext tasks）**，通过变换原始无标注图像自动构造伪标签，强迫卷积神经网络在求解前置任务的过程中顺带学到物体的语义结构。这一时期出现了四类经典设计：
+
+1. **相对空间位置预测（Context Prediction，Doersch 等，2015）**：从图像中随机裁剪一个中心图块，再从其周围八邻域中裁剪第二个图块，训练网络判断第二个图块位于中心图块的哪一个相对方位（8 分类任务）。设计者假设模型必须理解物体的部件组成（如“猫耳在猫眼上方”）才能做对分类。
+2. **拼图求解（Jigsaw Puzzles，Noroozi & Favaro，2016）**：将图像划分为 $3 \times 3$ 网格并按预定义的排列集合打乱顺序，要求网络识别正确的排列索引。
+3. **图像上色（Colorization，Zhang 等，2016）**：将彩色图像转换到 Lab 色彩空间，仅将亮度通道 $L$ 输入网络，要求预测色度通道 $(a, b)$ 的量化分布。设计者期望模型必须先识别出“天空是蓝色的、草地是绿色的”，才能正确上色。
+4. **旋转角度预测（RotNet，Gidaris 等，2018）**：将输入图像随机旋转 $0^\circ, 90^\circ, 180^\circ, 270^\circ$，训练网络执行 4 分类预测。该方法实现极简，在当时却在多个视觉基准上大幅超越了更复杂的前置任务。
+
+前置任务时代验证了“无标注数据确实蕴含可迁移视觉结构”的基本命题，但它很快遭遇了三道难以逾越的瓶颈。
+
+首先是普遍存在的**捷径学习（shortcut learning）**。深度神经网络极其擅长利用人类肉眼难以察觉的低级统计线索来作弊，从而绕过真正的语义理解。例如在相对位置预测与拼图任务中，光学镜头引入的色差（chromatic aberration，不同波长光线在图像边缘的微小折射偏移）以及图块边界处的纹理连续性，足以让卷积网络直接读出图块的绝对坐标，而完全不需要认识画面中的物体。研究者不得不额外引入随机抖动、色彩丢弃（color dropping）等补丁来堵住漏洞。
+
+其次是**表征与前置任务的强绑定**。为了求解旋转预测，网络的高层特征对旋转角度高度敏感（等变），但这恰恰与许多需要旋转不变性的下游分类任务相冲突；为了求解图像上色，网络过度关注色彩统计而忽略形状结构。因此前置任务学到的特征往往只在网络中浅层可迁移，最顶层的特征几乎被前置任务本身耗尽。
+
+最后是**极差的跨模态通用性**。旋转 $90^\circ$ 对自然照片有意义，但对激光雷达点云、音频频谱图、心电图或机器人关节状态序列则毫无物理意义。每换一个传感器模态，研究者就必须重新发明一套启发式前置任务，这种手工作坊模式无法支撑通用智能的规模化发展。
+
+### 1.3.2 对比学习时代
+
+2018 至 2021 年，自监督学习迎来了**对比学习（Contrastive Learning）**的爆发。以 CPC（Contrastive Predictive Coding，Oord 等，2018）、InstDisc（Wu 等，2018）、MoCo（He 等，2020）和 SimCLR（Chen 等，2020）为代表的工作，彻底抛弃了形态各异的手工分类伪标签，转而采用统一而简洁的**实例判别（instance discrimination）**目标：将同一张图像经过不同随机数据增强得到的两个视图视为正样本对 $(\mathbf{x}, \mathbf{x}^+)$，将批内或队列中的其他所有图像视为负样本 $\{\mathbf{x}_k^-\}_{k=1}^{K}$，在归一化后的表征空间中拉近正样本、推远负样本。
+
+对比学习的核心数学工具是 **InfoNCE 损失函数**。设编码器与投影头将输入映射到单位超球面上的表征向量 $\mathbf{z} = g(E_\theta(\mathbf{x}))$（满足 $\|\mathbf{z}\|_2 = 1$），温度系数为 $\tau > 0$，则单样本的 InfoNCE 损失定义为：
+
+$$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp\!\left(\mathbf{z}^\top \mathbf{z}^+ / \tau\right)}{\exp\!\left(\mathbf{z}^\top \mathbf{z}^+ / \tau\right) + \sum_{k=1}^{K} \exp\!\left(\mathbf{z}^\top \mathbf{z}_k^- / \tau\right)}$$
+
+InfoNCE 在信息论与几何学上均有坚实支撑。一方面，Oord 等人证明最小化 InfoNCE 损失等价于最大化正样本对之间的互信息下界：
+
+$$I(\mathbf{z}; \mathbf{z}^+) \ge \log(K + 1) - \mathcal{L}_{\text{InfoNCE}}$$
+
+另一方面，Wang 与 Isola（2020）从渐近几何视角证明，当负样本数 $K \to \infty$ 时，减去常数项 $\log K$ 后的 InfoNCE 损失渐近分解为两项力量的对抗平衡（第 5 章将给出完整推导）：
+
+$$\lim_{K \to \infty}\!\left(\mathcal{L}_{\text{InfoNCE}} - \log K\right) = \underbrace{-\frac{1}{\tau} \mathbb{E}_{(\mathbf{z}, \mathbf{z}^+)}[\mathbf{z}^\top \mathbf{z}^+]}_{\text{对齐项（Alignment）}} + \underbrace{\mathbb{E}_{\mathbf{z}}\!\left[\log \mathbb{E}_{\mathbf{z}^-}\!\left[\exp(\mathbf{z}^\top \mathbf{z}^- / \tau)\right]\right]}_{\text{均匀性项（Uniformity）}}$$
+
+对齐项要求同一实例的不同视图映射到球面上的同一点（赋予不变性）；均匀性项通过负样本之间的相互排斥，强迫所有样本的表征尽可能均匀地铺满整个单位超球面，从而从根本上防止表征坍塌为单一点。凭借这一机制，SimCLR 与 MoCo v2 首次在 ImageNet 线性探测（linear probing）基准上逼近甚至追平了全监督 ResNet 的表现。
+
+然而，对比学习的成功建立在三个极为苛刻且脆弱的前提之上，这些前提最终限制了它向视频与通用世界模型的扩展：
+
+1. **对领域特定数据增强的致命依赖**：对比学习究竟学到什么不变性，几乎完全由人工编写的数据增强流水线决定。SimCLR 论文中的消融实验明确显示，如果去掉“随机裁剪 + 强颜色抖动”这一特定组合，模型在 ImageNet 上的线性探测精度会断崖式下跌超过 $20$ 个百分点。这一现象在自然照片之外的领域造成了严重障碍：在医学 CT/MRI 影像、卫星遥感多光谱图像、雷达点云或连续物理视频中，强颜色抖动或大幅裁剪往往会直接破坏关键病理特征或物理因果关系。此外，对“颜色”强行施加不变性还会导致模型在花卉分类、交通信号灯识别等颜色敏感任务上表现惨淡。
+2. **语义碰撞与假负样本（False Negatives）问题**：由于无标注数据没有类别信息，对比学习把当前样本之外的所有样本一概视为负样本。当训练数据集包含大量同类对象（例如街景视频中成千上万帧都包含轿车与行人）时，不同图像中的同类物体在表征空间中被强行推开，严重破坏了类内语义聚类结构。
+3. **高维负样本覆盖的维度诅咒**：随着表征空间维度升高和视频场景复杂度增长，为了在球面上维持足够的排斥力，对比学习需要极庞大的负样本集合（如 SimCLR 需要 4096 以上的超大批量，MoCo 需要 65536 容量的动量队列），这不仅带来沉重的显存与分布式通信开销，在连续高维输出空间中更难以通过有限负样本有效雕刻能量景观（我们将在第 2.2 节与第 5.2 节从能量模型角度深入剖析这一几何缺陷）。
+
+### 1.3.3 掩码建模时代
+
+就在视觉领域深陷对比学习数据增强调参之际，自然语言处理领域凭借**掩码语言建模（Masked Language Modeling，MLM）**——以 BERT（Devlin 等，2019）为代表——以及自回归预测（GPT 系列）实现了跨越式发展。语言模型的预训练不需要任何复杂的数据增强，只需随机遮挡句子中的部分词元，让 Transformer 根据上下文恢复被遮挡的词元即可。
+
+2021 年末，以 BEiT（Bao 等，2022）和 MAE（Masked Autoencoders，He 等，2022）为代表的工作成功将掩码建模引入 Vision Transformer，迅速掀起了**掩码图像建模（Masked Image Modeling，MIM）**与视频掩码建模（VideoMAE）的浪潮。MAE 的架构设计极为优雅：它将图像切分为不重叠的 $16 \times 16$ 像素块，随机掩盖高达 $75\%$ 的图块，仅将剩余 $25\%$ 的可见图块送入重型 ViT 编码器提取特征；随后在轻量级解码器的输入端拼接可见特征与可学习的掩码占位符（mask token），直接用均方误差损失预测被掩盖图块的归一化原始像素值。
+
+MAE 一次性消除了对比学习的两大痛点：它完全不依赖强颜色抖动等脆弱的手工数据增强，也完全不需要负样本与超大批量；同时，由于编码器只需处理 $25\%$ 的可见块（在 VideoMAE 中甚至低至 $10\%$），其单步训练速度极快，使百亿参数级视觉骨干网的扩展变得轻而易举。
+
+然而，研究者很快发现了一个令人困惑的现象：**为什么同样是掩码预测，BERT 在文本上直接涌现了极强的冻结语义表征，而像素级 MAE 的冻结特征在线性探测（Linear Probing）与少样本学习上却远远落后于 DINO 和对比学习？**（例如在 ImageNet 上，ViT-Large 规模的 MAE 全量端到端微调可达 $85.9\%$，但其冻结特征线性探测仅有约 $75.8\%$，大幅落后于同规模的联合嵌入模型。）
+
+根本原因在于**文本词元空间与图像像素空间在语义密度上的天壤之别**：
+
+- 在自然语言中，每一个词元（如“加速度”、“合同”、“猫”）都已经是人类大脑完成高度抽象后产出的**离散语义表征**。预测句子中被掩盖的词元，本身就是在抽象的表征空间中进行预测，模型必须理解上下文的逻辑与语义关系才能填对词。
+- 在原始图像与视频中，像素是未经抽象的**底层连续物理采样**。由于相邻像素之间存在极强的局部空间平滑性，MAE 不得不将掩码率推高到 $75\%$（视频中推高到 $90\%$）来阻止模型通过简单的双线性插值作弊。即便如此，因为损失函数直接定义在原始像素的 $L^2$ 距离上，第 1.1 节剖析的**高熵细节梯度稀释**与第 1.2 节剖析的**过度等变性**依然全面生效：MAE 编码器的最后几层被迫保留大量高频边缘、纹理相位与局部亮度信息以伺候像素解码器，从而挤占了高层语义抽象的容量。只有经过后续全参数有监督微调，梯度才把这些低级重建特征重新清洗、塑造成高层语义特征。
+
+BEiT 曾尝试通过预先训练一个离散视觉词表（dVAE tokenizer）来模仿 BERT 的离散词元预测，但这相当于引入了一个独立的像素重建前置阶段：离散 tokenizer 本身依然是用像素重建损失训练的，其码本主要捕获局部低级纹理模式而非高层物体语义，并且两阶段训练增加了系统复杂度与信息截断损失。
+
+### 1.3.4 联合嵌入时代
+
+为了同时规避对比学习对负样本的依赖和掩码自编码器对像素重建的依赖，表征学习在 2020 至 2024 年间沿着一条清晰的收敛轨迹迈入了**联合嵌入时代（Joint-Embedding Era）**。
+
+最初的突破来自**非对比自蒸馏（Non-contrastive Self-distillation）**方法，包括 BYOL（Grill 等，2020）、SimSiam（Chen & He，2021）、Barlow Twins（Zbontar 等，2021）、VICReg（Bardes 等，2022）和 DINO（Caron 等，2021）。这些工作证明了一个反直觉的事实：即使彻底删除 InfoNCE 中的所有负样本，只要在双分支架构中引入**停止梯度（stop-gradient）**、**指数滑动平均目标编码器（EMA）**、**非对称预测头**或显式的**方差—协方差正则化**，网络就能稳定地避免表征坍塌，并在表征空间中直接学出比对比学习更强的语义特征（尤其是 DINO 在 ViT 注意力图上自发涌现了精准的物体语义分割边界）。然而，BYOL 与 DINO 本质上仍属于**联合嵌入架构（JEA，Joint-Embedding Architecture）**而非预测架构：它们依然需要通过多视角随机裁剪与色彩增强来构造一对正样本视图，然后要求两个视图的全局表征完全相等，难以自然地刻画空间相对几何与时间因果演化。
+
+2022 年，杨立昆（Yann LeCun）在立场论文《通往自主机器智能之路》（*A Path Towards Autonomous Machine Intelligence*）中正式系统化地提出了**联合嵌入预测架构（JEPA）**。JEPA 的核心洞见极为凝练：将非对比联合嵌入架构与掩码/条件预测机制彻底融合，即**不在像素空间做预测，也不做盲目的全局视角不变性对齐，而是在表征空间中基于上下文表征和条件变量（如目标位置或智能体动作）去预测目标表征**。
+
+随后，I-JEPA（Assran 等，2023）在静态图像领域、V-JEPA（Bardes 等，2024）在视频领域迅速验证了这一架构的威力：
+
+- 相比对比学习与 DINO，JEPA 彻底摆脱了强颜色抖动等人工领域增强，仅靠空间多块掩码或时空管块掩码即可产生极强的预训练信号，天然适用于图像、视频、音频、医疗与机器人传感器等任意连续模态。
+- 相比 MAE 与视频扩散模型，JEPA 彻底移除了像素解码器，所有预测误差均在目标编码器构建的抽象表征空间中计算，彻底避开了高熵像素细节带来的梯度稀释与算力浪费。这使得模型既能在冻结特征线性探测上取得极高语义精度，又能在极少训练周期内快速收敛。
+
+为了直观展示像素掩码重建（MAE）与联合嵌入预测（JEPA）在架构与数据流上的本质差异，下面给出一组精简且语法完整的 PyTorch 对照代码。读者可以重点对比两者在目标构造、分支梯度流以及损失计算空间上的核心区别：
+
+```python
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+class MinimalPixelMAE(nn.Module):
+    """像素空间掩码自编码器（MAE）极简骨架：在原始像素空间计算重建损失。"""
+
+    def __init__(self, patch_dim: int = 768, d_model: int = 512, d_dec: int = 256):
+        super().__init__()
+        self.patch_embed = nn.Linear(patch_dim, d_model)
+        self.encoder = nn.TransformerEncoder(
+            nn.TransformerEncoderLayer(d_model=d_model, nhead=8, batch_first=True),
+            num_layers=4,
+        )
+        self.enc_to_dec = nn.Linear(d_model, d_dec)
+        self.mask_token = nn.Parameter(torch.zeros(1, 1, d_dec))
+        self.decoder = nn.TransformerEncoder(
+            nn.TransformerEncoderLayer(d_model=d_dec, nhead=8, batch_first=True),
+            num_layers=2,
+        )
+        # 像素解码投影头：必须将隐藏状态映射回高维原始像素块
+        self.pixel_head = nn.Linear(d_dec, patch_dim)
+
+    def forward(
+        self,
+        patches: torch.Tensor,      # (B, N, patch_dim)
+        visible_idx: torch.Tensor,  # (B, N_vis)
+        mask_idx: torch.Tensor,     # (B, N_mask)
+    ) -> torch.Tensor:
+        B = patches.size(0)
+        vis_patches = torch.gather(
+            patches, 1, visible_idx.unsqueeze(-1).expand(-1, -1, patches.size(-1))
+        )
+        z_vis = self.encoder(self.patch_embed(vis_patches))
+
+        # 解码器在拼接掩码占位符后，逐像素预测被遮挡区域
+        dec_vis = self.enc_to_dec(z_vis)
+        dec_mask = self.mask_token.expand(B, mask_idx.size(1), -1)
+        dec_out = self.decoder(torch.cat([dec_vis, dec_mask], dim=1))
+        pred_pixels = self.pixel_head(dec_out[:, visible_idx.size(1):, :])
+
+        target_pixels = torch.gather(
+            patches, 1, mask_idx.unsqueeze(-1).expand(-1, -1, patches.size(-1))
+        )
+        # 损失直接定义在像素空间，高熵纹理残差直接回传至编码器
+        return F.mse_loss(pred_pixels, target_pixels)
+
+
+class MinimalJEPA(nn.Module):
+    """联合嵌入预测架构（JEPA）极简骨架：严格在表征空间计算预测损失。"""
+
+    def __init__(self, patch_dim: int = 768, d_model: int = 512, d_pred: int = 256):
+        super().__init__()
+        # 上下文编码器（在线分支，参与梯度更新）
+        self.patch_embed = nn.Linear(patch_dim, d_model)
+        self.context_encoder = nn.TransformerEncoder(
+            nn.TransformerEncoderLayer(d_model=d_model, nhead=8, batch_first=True),
+            num_layers=4,
+        )
+        # 目标编码器（EMA 动量分支，前向推理使用 stop-gradient）
+        self.target_patch_embed = nn.Linear(patch_dim, d_model)
+        self.target_encoder = nn.TransformerEncoder(
+            nn.TransformerEncoderLayer(d_model=d_model, nhead=8, batch_first=True),
+            num_layers=4,
+        )
+        # 表征空间预测器：输出维度为表征维度 d_model，而非像素维度 patch_dim
+        self.enc_to_pred = nn.Linear(d_model, d_pred)
+        self.mask_token = nn.Parameter(torch.zeros(1, 1, d_pred))
+        self.predictor = nn.TransformerEncoder(
+            nn.TransformerEncoderLayer(d_model=d_pred, nhead=8, batch_first=True),
+            num_layers=2,
+        )
+        self.pred_to_enc = nn.Linear(d_pred, d_model)
+
+    @torch.no_grad()
+    def update_target_ema(self, momentum: float = 0.996) -> None:
+        """通过指数滑动平均更新目标编码器权重，防止表征坍塌。"""
+        for p_ctx, p_tgt in zip(
+            self.patch_embed.parameters(), self.target_patch_embed.parameters()
+        ):
+            p_tgt.data.mul_(momentum).add_(p_ctx.data, alpha=1.0 - momentum)
+        for p_ctx, p_tgt in zip(
+            self.context_encoder.parameters(), self.target_encoder.parameters()
+        ):
+            p_tgt.data.mul_(momentum).add_(p_ctx.data, alpha=1.0 - momentum)
+
+    def forward(
+        self,
+        patches: torch.Tensor,  # (B, N, patch_dim)
+        ctx_idx: torch.Tensor,  # (B, N_ctx)
+        tgt_idx: torch.Tensor,  # (B, N_tgt)
+    ) -> torch.Tensor:
+        B = patches.size(0)
+        # 1. 上下文编码：仅编码未被遮挡的上下文块
+        ctx_patches = torch.gather(
+            patches, 1, ctx_idx.unsqueeze(-1).expand(-1, -1, patches.size(-1))
+        )
+        s_x = self.context_encoder(self.patch_embed(ctx_patches))
+
+        # 2. 目标编码：无梯度通过完整输入提取高语义上下文目标表征，再切片取出目标块
+        with torch.no_grad():
+            s_full = self.target_encoder(self.target_patch_embed(patches))
+            s_full = F.layer_norm(s_full, (s_full.size(-1),))
+            s_y = torch.gather(
+                s_full, 1, tgt_idx.unsqueeze(-1).expand(-1, -1, s_full.size(-1))
+            )
+
+        # 3. 预测器在潜空间完成从 s_x 到 s_y 的条件预测（实际实现中需注入目标位置编码）
+        pred_ctx = self.enc_to_pred(s_x)
+        pred_mask = self.mask_token.expand(B, tgt_idx.size(1), -1)
+        pred_out = self.predictor(torch.cat([pred_ctx, pred_mask], dim=1))
+        s_y_hat = self.pred_to_enc(pred_out[:, ctx_idx.size(1):, :])
+
+        # 损失严格计算于抽象表征空间，彻底剥离原始像素重建项
+        return F.smooth_l1_loss(s_y_hat, s_y)
+```
+
+上述代码清晰勾勒出两代架构的分水岭：在 `MinimalPixelMAE` 中，`pixel_head` 强迫解码器输出 `patch_dim` 维的原始像素，损失函数 `F.mse_loss(pred_pixels, target_pixels)` 把所有不可预测的高频像素误差直接注入反向传播；而在 `MinimalJEPA` 中，目标由拥有全局视野的 `target_encoder` 在 `torch.no_grad()` 下经 LayerNorm 标准化生成，预测器仅负责在 `d_model` 维的抽象表征空间中完成对齐。当然，为了凸显核心差异，上述骨架省略了二维/三维位置编码的注入与多目标块并行掩码采样逻辑，这些工程细节将在第 6 章、第 7 章与附录 B 中完整展开。
+
+最后，下表对自监督学习四个演进阶段的核心技术特征进行了全景对照：
+
+| 演进阶段 | 代表方法 | 预测/对比目标空间 | 防坍塌机制 | 对人工图像增强的依赖 | 冻结特征语义质量 | 向视频/具身世界的扩展性 |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: |
+| 前置任务时代 | Jigsaw、RotNet、Colorization | 手工伪标签类别空间 | 监督式交叉熵天然防坍塌 | 低至中 | 较弱（易捷径学习） | 极差（强依赖模态先验） |
+| 对比学习时代 | MoCo、SimCLR、CPC | 归一化表征空间 | InfoNCE 显式负样本排斥 | **极高**（裁剪+色彩抖动） | 强（但易丢失几何细节） | 较差（视频增强难设计） |
+| 掩码建模时代 | MAE、BEiT、VideoMAE | 原始像素空间 / 离散视觉码本 | 重建原始输入天然防坍塌 | **极低**（仅掩码） | 中弱（需端到端微调） | 中（受像素梯度稀释制约） |
+| 联合嵌入预测时代 | I-JEPA、V-JEPA、V-JEPA 2 | **抽象表征空间** | 停止梯度 + EMA / 方差正则 | **极低**（时空块状掩码） | **极强**（兼具语义与几何） | **极强**（支持潜空间规划） |
+
+---
+
+## 本章小结
+
+本章从四个递增的维度回答了全书的开篇之问——为什么必须在像素空间之外预测世界。
+
+在统计与优化层面，原始视觉张量极高的环境维度引发了样本复杂度的指数爆炸与高维测度集中；表面简单的像素 MSE/L1 重建损失本质上是带有强像素独立性假设的最大似然估计，其前向 KL 零避免特性与条件期望平均化效应，迫使模型将绝大多数参数容量与反向传播梯度浪费在高熵、不可预测的微观纹理细节上，造成严重的梯度稀释与视频推演时的算力瓶颈。
+
+在表征理论层面，理解与重建对应着截然不同的信息论目标。重建要求最大化输入与表征的互信息 $I(\mathbf{x}; \mathbf{z})$，并对所有干扰变换保持过度等变性；理解则追求信息瓶颈曲线上的最小充分统计量，过滤掉庞大的不可预测条件熵 $H(\mathbf{y} \mid \mathbf{x})$，对干扰群保持不变性，同时对物理结构与动作变换群保持清晰的等变性。
+
+在历史演进层面，自监督学习历经前置任务、对比学习与掩码像素建模三代探索，最终在联合嵌入预测架构（JEPA）上完成了关键综合：既继承了掩码建模摆脱脆弱人工数据增强的通用性，又回归了表征空间对齐的高语义抽象能力。
+
+然而，一旦将预测目标搬入可学习的表征空间，两个更深层的理论问题随即摆在面前：第一，当未来存在多种合理可能时，表征空间的预测模型该如何表达多模态不确定性而不退化为模糊平均？第二，脱离了像素重建与负样本之后，如何用统一的数学框架刻画“预测是否合理”？下一章，我们将引入**能量模型（Energy-Based Models）**与潜变量的统一视角，正式回答这两个基础问题。
+
+## 思考与练习
+
+1. **高维测度集中计算**：利用第 1.1.1 节的体积比公式，计算当像素维度 $D = 1920 \times 1080 \times 3$（单帧 1080p 图像）时，需要向内收缩多大比例 $\delta$，才能使超球体外壳包含总体积的 $99.9\%$。讨论这一结果对像素空间最近邻检索（k-NN）的影响。
+2. **中位数与条件期望**：仿照第 1.1.2 节对 MSE 损失的贝叶斯最优解推导，证明在 $L^1$ 重建损失 $\mathbb{E}[|y - g(\mathbf{x})|]$ 下，最优预测函数 $g^*(\mathbf{x})$ 等于条件分布 $p(y \mid \mathbf{x})$ 的中位数，并分析当未来分布为对称双峰分布时，$L^1$ 预测与 $L^2$ 预测分别会产生怎样的视觉结果。
+3. **梯度稀释实验扩展**：修改第 1.1.3 节提供的 `simulate_gradient_snr` 脚本，实际运行 200 步梯度下降，对比在像素损失 $\mathcal{L}_{\text{pixel}}$ 与纯语义表征损失 $\mathcal{L}_{\text{sem}}$ 下，编码器权重矩阵 $\mathbf{A}$ 收敛至真实语义映射 $\mathbf{W}^*$ 的误差曲线差异。
+4. **信息瓶颈与抗坍塌的平衡**：如果一个表征学习系统仅最小化条件熵 $H(\mathbf{s}_y \mid \mathbf{s}_x)$ 而不对 $H(\mathbf{s}_y)$ 施加任何下界约束，系统会收敛到什么解？结合第 1.2.3 节的熵分解恒等式，说明为何“可预测性最大化”必须与“防坍塌机制”成对出现。

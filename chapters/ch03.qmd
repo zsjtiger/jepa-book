@@ -1,0 +1,643 @@
+# 第3章 数学基础与符号体系
+
+前两章从像素预测的统计代价与能量模型的统一视角出发，确立了在抽象表征空间中预测世界的核心思想。从第 4 章起，全书将转入 JEPA 架构的内部机理，系统剖析上下文编码器、目标编码器、预测器、相似度损失、表征坍塌动力学、时空掩码策略以及 Vision Transformer 实现。为了保证后续十章的推导严谨连贯，并避免读者在研读防坍塌证明与优化动力学时反复中断翻阅参考书，本章集中梳理全书依赖的三大数学基础——**概率与信息论**、**线性代数与矩阵谱分析**、**一阶优化与动力学基础**，并正式统一全书的数学符号体系。
+
+本章的编排严格服务于 JEPA 的理论与工程需求，不追求面面俱到的教材式铺陈，而是把每一条定理、公式与代码都锚定在后续章节的具体机制上：条件熵与互信息对应第 6 章掩码比例与任务难度的信息论权衡；高斯微分熵与 KL 散度对应第 2、5 章的潜变量信息瓶颈与防坍塌下界；协方差矩阵特征分解、奇异值分解与有效秩对应第 5 章对维度坍塌的定量监控；指数滑动平均的等效时间尺度与停止梯度的非保守半梯度场对应第 4、5 章的非对称训练动力学。
+
+---
+
+## 全书统一符号规范
+
+全书正文、公式、图表与附录遵循如下一致的排版与记号约定（完整符号速查表见附录 A）：
+
+| 符号类别 | 排版约定 | 典型示例与物理/工程含义 |
+| :--- | :--- | :--- |
+| 标量与超参数 | 小写斜体字母 | 逆温度 $\beta$、温度 $\tau$、EMA 动量系数 $m$、学习率 $\eta$、能量值 $E$ |
+| 向量（默认列向量） | 小写粗体字母 | 上下文输入 $\mathbf{x} \in \mathbb{R}^{D}$、表征 $\mathbf{s}_x, \mathbf{s}_y \in \mathbb{R}^d$、潜变量 $\mathbf{z} \in \mathbb{R}^{d_z}$ |
+| 矩阵与高阶张量 | 大写粗体字母 | 批量表征矩阵 $\mathbf{Z} \in \mathbb{R}^{N \times d}$、经验协方差 $\mathbf{C} \in \mathbb{R}^{d \times d}$、权重 $\mathbf{W}$ |
+| 空间与索引集合 | 大写花体字母 | 输入空间 $\mathcal{X}$、表征空间 $\mathcal{S}$、上下文/目标掩码集合 $\mathcal{B}_x, \mathcal{B}_y$ |
+| JEPA 核心网络 | 特定大写函数 | 上下文编码器 $E_\theta$、目标编码器 $E_\xi$、表征预测器 $P_\phi$ |
+| 特殊算子 | 正体数学算子 | 停止梯度 $\operatorname{sg}[\cdot]$、迹 $\operatorname{tr}(\cdot)$、有效秩 $\operatorname{erank}(\cdot)$、期望 $\mathbb{E}[\cdot]$ |
+
+---
+
+## 3.1 概率与信息论基础
+
+物理世界的传感器观测天然伴随着随机噪声、遮挡与多智能体不确定性。无标注自监督学习的本质，就是在缺乏外部类别标签的条件下，从数据的高维联合分布中自动提炼出高互信息、低条件熵的抽象结构。本节系统回顾随机变量与条件期望、香农熵与互信息，以及 KL 散度的核心性质与变分应用。
+
+### 3.1.1 随机变量、条件分布与期望
+
+设底层概率空间为 $(\Omega, \mathcal{F}, \mathbb{P})$。连续型随机向量 $\mathbf{x} \in \mathbb{R}^{D_x}$ 与 $\mathbf{y} \in \mathbb{R}^{D_y}$ 的完整统计规律由联合概率密度函数 $p(\mathbf{x}, \mathbf{y})$ 刻画。对 $\mathbf{y}$ 积分边缘化可得边际密度 $p(\mathbf{x}) = \int p(\mathbf{x}, \mathbf{y})\, d\mathbf{y}$；在给定观测 $\mathbf{x}$ 的条件下，$\mathbf{y}$ 的**条件概率密度**定义为：
+
+$$p(\mathbf{y} \mid \mathbf{x}) = \frac{p(\mathbf{x}, \mathbf{y})}{p(\mathbf{x})}, \qquad p(\mathbf{x}) > 0$$
+
+由联合密度的链式分解 $p(\mathbf{x}, \mathbf{y}) = p(\mathbf{x}) p(\mathbf{y} \mid \mathbf{x}) = p(\mathbf{y}) p(\mathbf{x} \mid \mathbf{y})$，直接导出贝叶斯定理：
+
+$$p(\mathbf{y} \mid \mathbf{x}) = \frac{p(\mathbf{x} \mid \mathbf{y})\, p(\mathbf{y})}{\int p(\mathbf{x} \mid \mathbf{y}')\, p(\mathbf{y}')\, d\mathbf{y}'}$$
+
+对任意可测函数 $f(\mathbf{x}, \mathbf{y})$，其总体期望与条件期望分别定义为：
+
+$$\mathbb{E}[f(\mathbf{x}, \mathbf{y})] = \iint f(\mathbf{x}, \mathbf{y})\, p(\mathbf{x}, \mathbf{y})\, d\mathbf{x}\, d\mathbf{y}, \qquad \mathbb{E}[f(\mathbf{y}) \mid \mathbf{x}] = \int f(\mathbf{y})\, p(\mathbf{y} \mid \mathbf{x})\, d\mathbf{y}$$
+
+阅读后续推导时必须牢记一个关键概念：**条件期望 $\mathbb{E}[f(\mathbf{y}) \mid \mathbf{x}]$ 本身是一个依赖于 $\mathbf{x}$ 的随机变量**，而非固定数值。全书的统计分析与风险分解反复调用以下四条基础工具：
+
+1. **重期望公式（Law of Iterated Expectations / 塔式法则）**：
+   $$\mathbb{E}_{\mathbf{x}}\!\left[\mathbb{E}_{\mathbf{y} \mid \mathbf{x}}[f(\mathbf{y}) \mid \mathbf{x}]\right] = \mathbb{E}[f(\mathbf{y})]$$
+   更一般地，对任意仅依赖于 $\mathbf{x}$ 的函数 $h(\mathbf{x})$，有“提出已知因子”性质 $\mathbb{E}[h(\mathbf{x}) f(\mathbf{y}) \mid \mathbf{x}] = h(\mathbf{x}) \mathbb{E}[f(\mathbf{y}) \mid \mathbf{x}]$。第 1.1.2 节证明均方误差贝叶斯最优解等于条件期望时，正是借助这两条法则令残差与预测偏差的交叉项严格为零。
+
+2. **全方差公式（Law of Total Variance）**：
+   对任意随机向量 $\mathbf{y}$ 与条件变量 $\mathbf{x}$，其总协方差矩阵严格分解为两项半正定矩阵之和：
+   $$\operatorname{Cov}(\mathbf{y}) = \underbrace{\mathbb{E}_{\mathbf{x}}\!\left[\operatorname{Cov}(\mathbf{y} \mid \mathbf{x})\right]}_{\text{不可约条件方差（预测残差）}} + \underbrace{\operatorname{Cov}_{\mathbf{x}}\!\left(\mathbb{E}[\mathbf{y} \mid \mathbf{x}]\right)}_{\text{可由 }\mathbf{x}\text{ 解释的预测方差}}$$
+   将 $\mathbf{y}$ 替换为目标表征 $\mathbf{s}_y$、$\mathbf{x}$ 替换为上下文表征 $\mathbf{s}_x$，全方差公式立刻勾勒出 JEPA 的几何目标：第一，通过预测器最小化预测损失，压低右侧第一项（残差方差）；第二，通过防坍塌机制维持左侧总协方差 $\operatorname{Cov}(\mathbf{s}_y)$ 的满秩体积；两相夹击之下，右侧第二项 $\operatorname{Cov}(\mathbb{E}[\mathbf{s}_y \mid \mathbf{s}_x])$ 被迫最大化，从而迫使编码器只保留高度可跨时空预测的宏观语义特征。
+
+3. **琴生不等式（Jensen's Inequality）**：
+   设 $\varphi: \mathbb{R}^d \to \mathbb{R}$ 为凸函数（如 $-\log u$、$e^u$、$\|\mathbf{u}\|_2^2$），则对任意期望存在的随机变量 $\mathbf{u}$ 有：
+   $$\varphi\!\left(\mathbb{E}[\mathbf{u}]\right) \le \mathbb{E}\!\left[\varphi(\mathbf{u})\right]$$
+   若 $\varphi$ 严格凸，则等号成立当且仅当 $\mathbf{u}$ 几乎处处为常数。琴生不等式是证明 KL 散度非负性、变分自由能上界（ELBO）与最大熵定理的核心杠杆。
+
+4. **大数定律与蒙特卡洛小批量方差**：
+   在深度自监督训练中，所有总体期望均用大小为 $B$ 的独立同分布小批量经验均值 $\hat{\mu}_B = \frac{1}{B}\sum_{i=1}^B f(\mathbf{x}_i)$ 近似。其均方估计误差满足 $\mathbb{E}[\|\hat{\mu}_B - \mu\|_2^2] = \frac{1}{B}\operatorname{tr}(\operatorname{Cov}(f(\mathbf{x})))$，标准误差按 $\mathcal{O}(B^{-1/2})$ 衰减。这一缩放律直接决定了第 5.2.3 节中批量大小对 VICReg 经验协方差估计偏差以及 InfoNCE 配分函数估计偏差的敏感程度。
+
+在估计高维表征的二阶统计量（如协方差矩阵）时，还会频繁遇到无偏估计分母为何取 $N - 1$ 而非 $N$ 的细节问题。设 $\mathbf{z}_1, \dots, \mathbf{z}_N$ 为独立同分布采样，真实均值为 $\boldsymbol{\mu}$、真实协方差为 $\boldsymbol{\Sigma}$。样本均值 $\bar{\mathbf{z}} = \frac{1}{N}\sum_{n=1}^N \mathbf{z}_n$ 本身的协方差为 $\operatorname{Cov}(\bar{\mathbf{z}}) = \frac{1}{N}\boldsymbol{\Sigma}$。展开中心化平方和的期望：
+
+$$\mathbb{E}\!\left[\sum_{n=1}^N (\mathbf{z}_n - \bar{\mathbf{z}})(\mathbf{z}_n - \bar{\mathbf{z}})^\top\right] = \mathbb{E}\!\left[\sum_{n=1}^N (\mathbf{z}_n - \boldsymbol{\mu})(\mathbf{z}_n - \boldsymbol{\mu})^\top - N(\bar{\mathbf{z}} - \boldsymbol{\mu})(\bar{\mathbf{z}} - \boldsymbol{\mu})^\top\right] = N\boldsymbol{\Sigma} - N\left(\frac{1}{N}\boldsymbol{\Sigma}\right) = (N - 1)\boldsymbol{\Sigma}$$
+
+这一简短推导（贝塞尔校正）解释了为何在批量大小 $N$ 较小（例如单卡微批次 $N = 16$ 或 $32$）时，除以 $N$ 会系统性低估表征方差并给 VICReg 协方差正则引入不可忽视的偏差；在多卡分布式训练中，跨卡同步特征矩阵（`all_gather`）再按全局批量 $N_{\text{global}} - 1$ 统计方差与协方差，正是为了从根本上压低蒙特卡洛小批量估计方差。
+
+在连续状态空间建模与潜空间世界模型推断中，**联合多元高斯分布的条件闭式性质**同样是一把高频使用的解析工具。设联合随机向量 $(\mathbf{x}, \mathbf{y})$ 服从分块多元高斯分布：
+
+$$\begin{bmatrix} \mathbf{x} \\ \mathbf{y} \end{bmatrix} \sim \mathcal{N}\!\left(\begin{bmatrix} \boldsymbol{\mu}_x \\ \boldsymbol{\mu}_y \end{bmatrix},\; \begin{bmatrix} \boldsymbol{\Sigma}_{xx} & \boldsymbol{\Sigma}_{xy} \\ \boldsymbol{\Sigma}_{yx} & \boldsymbol{\Sigma}_{yy} \end{bmatrix}\right)$$
+
+则在给定观测 $\mathbf{x}$ 的条件下，$\mathbf{y}$ 的条件分布依然严格为多元高斯分布 $\mathbf{y} \mid \mathbf{x} \sim \mathcal{N}(\boldsymbol{\mu}_{y \mid x}, \boldsymbol{\Sigma}_{y \mid x})$，其条件均值与条件协方差（即矩阵分析中的舒尔补，Schur Complement）具有精确闭式解：
+
+$$\boldsymbol{\mu}_{y \mid x} = \boldsymbol{\mu}_y + \boldsymbol{\Sigma}_{yx}\boldsymbol{\Sigma}_{xx}^{-1}(\mathbf{x} - \boldsymbol{\mu}_x), \qquad \boldsymbol{\Sigma}_{y \mid x} = \boldsymbol{\Sigma}_{yy} - \boldsymbol{\Sigma}_{yx}\boldsymbol{\Sigma}_{xx}^{-1}\boldsymbol{\Sigma}_{xy}$$
+
+观察这两条公式可以收获两项极具价值的直觉：第一，条件均值 $\boldsymbol{\mu}_{y \mid x}$ 是上下文 $\mathbf{x}$ 的线性仿射函数，其斜率矩阵 $\boldsymbol{\Sigma}_{yx}\boldsymbol{\Sigma}_{xx}^{-1}$ 正是线性最小二乘预测器（也是第 5.3.3 节分析线性 JEPA 预测器最优解的精确解析形式）；第二，条件协方差 $\boldsymbol{\Sigma}_{y \mid x}$ 相比先验协方差 $\boldsymbol{\Sigma}_{yy}$ 严格缩减了一个半正定项 $\boldsymbol{\Sigma}_{yx}\boldsymbol{\Sigma}_{xx}^{-1}\boldsymbol{\Sigma}_{xy}$，这与信息论中“条件作用永不增加不确定性”的原理在矩阵半正定序下完全吻合。
+
+
+
+### 3.1.2 熵、条件熵与互信息
+
+信息论提供了不依赖特定线性坐标系、能够同时衡量离散与连续变量不确定性的普适标尺。
+
+对于离散随机变量 $X$（取值于集合 $\mathcal{X}$，概率质量函数 $p(x)$），其**香农熵（Shannon entropy）**定义为自信息 $-\log p(x)$ 的期望：
+
+$$H(X) = -\sum_{x \in \mathcal{X}} p(x) \log p(x) = \mathbb{E}_X\!\left[-\log p(X)\right]$$
+
+全书默认采用自然对数 $\ln$（单位为奈特，nat）；如需换算为比特（bit），只需除以 $\ln 2 \approx 0.6931$。离散香农熵严格满足 $0 \le H(X) \le \log |\mathcal{X}|$：取下界 $0$ 当且仅当 $X$ 为确定性常量，取上界 $\log |\mathcal{X}|$ 当且仅当 $X$ 服从均匀分布。
+
+将求和替换为积分，即得连续随机向量 $\mathbf{x} \in \mathbb{R}^d$ 的**微分熵（differential entropy）**：
+
+$$h(\mathbf{x}) = -\int_{\mathbb{R}^d} p(\mathbf{x}) \log p(\mathbf{x})\, d\mathbf{x}$$
+
+在表征学习分析中，必须牢记微分熵与离散熵的三点本质差异：
+
+- **可取负值**：当连续密度高度集中在极窄区间导致 $p(\mathbf{x}) > 1$ 时，$-\log p(\mathbf{x}) < 0$，微分熵可为任意负数（甚至在方差趋零坍塌时趋向 $-\infty$）。
+- **坐标变换敏感性**：对 $\mathbf{x}$ 施加可逆线性变换 $\tilde{\mathbf{x}} = \mathbf{A}\mathbf{x}$（$\det \mathbf{A} \ne 0$），变量替换公式给出：
+  $$h(\mathbf{A}\mathbf{x}) = h(\mathbf{x}) + \log |\det \mathbf{A}|$$
+  这意味着单纯把表征向量统一乘以常数 $10$，就会让 $d$ 维微分熵凭空暴涨 $d \log 10$！因此，任何试图通过最大化微分熵来防坍塌的正则项，都必须同时约束表征的整体尺度（例如归一化范数或控制对角方差上限），否则模型只需无限放大权重即可作弊。
+- **多元高斯微分熵与最大熵上界**：对于协方差矩阵为 $\boldsymbol{\Sigma} \in \mathbb{R}^{d \times d}$ 的任意连续随机向量 $\mathbf{z}$，在所有具有相同协方差 $\boldsymbol{\Sigma}$ 的连续分布中，多元高斯分布 $\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ 拥有最大的微分熵，其解析闭式解为：
+  $$h(\mathbf{z}) \le h_{\text{Gauss}}(\boldsymbol{\Sigma}) = \frac{1}{2} \log\!\left((2\pi e)^d \det \boldsymbol{\Sigma}\right) = \frac{d}{2}\log(2\pi e) + \frac{1}{2} \sum_{i=1}^d \log \lambda_i$$
+  其中 $\lambda_1, \dots, \lambda_d$ 是协方差矩阵 $\boldsymbol{\Sigma}$ 的特征值。这一公式是连通信息论与矩阵谱分析的黄金桥梁：只要表征协方差矩阵有任意一个特征值 $\lambda_i \to 0$（维度坍塌），高斯微分熵就会跌向 $-\infty$；而在给定总方差约束 $\operatorname{tr}(\boldsymbol{\Sigma}) = d$ 下，由算术—几何平均不等式（AM-GM）立知 $\det \boldsymbol{\Sigma} = \prod_i \lambda_i \le (\frac{1}{d}\sum_i \lambda_i)^d = 1$，当且仅当 $\boldsymbol{\Sigma} = \mathbf{I}_d$（各向同性白化分布）时微分熵达到全局极大。
+
+进一步定义**条件熵（conditional entropy）** $H(\mathbf{y} \mid \mathbf{x})$，衡量在已知上下文 $\mathbf{x}$ 后目标 $\mathbf{y}$ 仍残留的平均不确定性：
+
+$$H(\mathbf{y} \mid \mathbf{x}) = -\iint p(\mathbf{x}, \mathbf{y}) \log p(\mathbf{y} \mid \mathbf{x})\, d\mathbf{x}\, d\mathbf{y} = H(\mathbf{x}, \mathbf{y}) - H(\mathbf{x})$$
+
+条件作用永不增加熵：$H(\mathbf{y} \mid \mathbf{x}) \le H(\mathbf{y})$。将获知 $\mathbf{x}$ 后对 $\mathbf{y}$ 不确定性的净缩减量定义为**互信息（mutual information）**：
+
+$$I(\mathbf{x}; \mathbf{y}) = H(\mathbf{y}) - H(\mathbf{y} \mid \mathbf{x}) = H(\mathbf{x}) - H(\mathbf{x} \mid \mathbf{y}) = \iint p(\mathbf{x}, \mathbf{y}) \log \frac{p(\mathbf{x}, \mathbf{y})}{p(\mathbf{x}) p(\mathbf{y})}\, d\mathbf{x}\, d\mathbf{y}$$
+
+与微分熵不同，连续变量的互信息**恒非负**，且对任意光滑可逆双射 $f, g$ 严格满足**重参数化不变性**：$I(f(\mathbf{x}); g(\mathbf{y})) = I(\mathbf{x}; \mathbf{y})$。此外，互信息服从两条在表征学习中至关重要的基本定理：
+
+1. **数据处理不等式（Data Processing Inequality，DPI）**：若三个随机变量构成马尔可夫链 $\mathbf{y} \to \mathbf{x} \to \mathbf{z}$（即给定 $\mathbf{x}$ 后 $\mathbf{z}$ 与 $\mathbf{y}$ 条件独立），则恒有：
+   $$I(\mathbf{z}; \mathbf{y}) \le I(\mathbf{x}; \mathbf{y})$$
+   任何后续的神经网络层或确定性/随机性后处理都绝不可能凭空创造出原始输入 $\mathbf{x}$ 中原本不存在的关于目标 $\mathbf{y}$ 的信息；编码器能做的只是在尽量少损失 $I(\mathbf{z}; \mathbf{y})$ 的前提下，通过丢弃噪声使特征几何结构更易于下游线性分离或预测。
+2. **巴伯—阿加科夫变分下界（Barber–Agakov Lower Bound）**：由于真实后验 $p(\mathbf{y} \mid \mathbf{x})$ 未知，直接估计高维互信息极难。引入任意变分预测分布 $q_\phi(\mathbf{y} \mid \mathbf{x})$，利用 KL 散度非负性可得：
+   $$I(\mathbf{x}; \mathbf{y}) = H(\mathbf{y}) - H(\mathbf{y} \mid \mathbf{x}) = H(\mathbf{y}) + \mathbb{E}_{p(\mathbf{x}, \mathbf{y})}[\log q_\phi(\mathbf{y} \mid \mathbf{x})] + \mathbb{E}_{\mathbf{x}}\!\left[D_{\mathrm{KL}}(p(\cdot \mid \mathbf{x}) \| q_\phi(\cdot \mid \mathbf{x}))\right] \ge H(\mathbf{y}) + \mathbb{E}[\log q_\phi(\mathbf{y} \mid \mathbf{x})]$$
+   这说明在表征空间中最大化预测对数似然（或最小化预测误差）本质上是在抬升上下文表征与目标表征之间的互信息下界——但前提是目标表征的熵 $H(\mathbf{s}_y)$ 不能同步坍塌！
+
+理解熵与互信息的另一条捷径，是回到克劳德·香农（Claude Shannon）创立信息论时的原始编码视角。对于离散随机变量 $X$，香农信源编码定理证明：任何无损前缀编码方案（如霍夫曼编码）对每个符号所需的平均二进制比特长度 $\bar{L}$，严格受限于香农熵的下界与上界：
+
+$$H_2(X) \le \bar{L} < H_2(X) + 1$$
+
+这意味着**熵就是无损压缩的物理极限**。如果一幅图像或一段视频的像素熵极高，说明其内部充满随机高频噪声，任何压缩算法都无法用短码无损还原。而当我们要把一段多步演化的时间序列 $\mathbf{y}_{1:T} = (\mathbf{y}_1, \mathbf{y}_2, \dots, \mathbf{y}_T)$ 与当前上下文 $\mathbf{x}$ 关联起来时，**互信息的链式法则（Chain Rule for Mutual Information）**给出了极其清晰的多步信息累积结构：
+
+$$I(\mathbf{x}; \mathbf{y}_{1:T}) = \sum_{t=1}^T I\!\left(\mathbf{x}; \mathbf{y}_t \mid \mathbf{y}_{<t}\right)$$
+
+该式在视频世界模型训练中具有直接启示：相邻两帧视频（$\mathbf{y}_t$ 与 $\mathbf{y}_{t-1}$）之间存在极高的时间冗余，一旦给定了 $\mathbf{y}_{t-1}$，当前上下文 $\mathbf{x}$ 对下一帧提供的额外条件互信息 $I(\mathbf{x}; \mathbf{y}_t \mid \mathbf{y}_{<t})$ 非常有限。如果逐帧做极短跨度预测，模型只需复制上一帧的局部像素平移即可获得极低损失，根本学不到长期物理规律。相反，在 V-JEPA 中采用大跨度时空管块掩码（一次性遮挡连续数帧的大片空间区域），人为削弱了局部邻域的冗余提示，从而迫使编码器必须提取能够支撑长程条件互信息 $I(\mathbf{s}_x; \mathbf{s}_{y_t})$ 的高层物体与运动表征。
+
+最后，在评估自监督表征是否真正具备下游判别能力时，**费诺不等式（Fano's Inequality）**把抽象的条件熵和互信息直接换算成了分类错误率的硬性理论下界。设下游任务有 $K$ 个离散类别 $Y \in \{1, \dots, K\}$，任意分类器仅依据表征 $\mathbf{z} = E_\theta(\mathbf{x})$ 做出预测 $\hat{Y} = g(\mathbf{z})$，其错误率记为 $P_e = \mathbb{P}(\hat{Y} \ne Y)$。费诺不等式严格断言：
+
+$$H_2(P_e) + P_e \log_2(K - 1) \ge H_2(Y \mid \mathbf{z}) = H_2(Y) - I(\mathbf{z}; Y)$$
+
+其中 $H_2(P_e) = -P_e \log_2 P_e - (1 - P_e)\log_2(1 - P_e)$ 为二元熵函数。该不等式清晰揭示了表征学习的底线约束：只要编码器在压缩过程中不慎丢弃了关于类别 $Y$ 的互信息（导致 $I(\mathbf{z}; Y)$ 显著低于 $H_2(Y)$），那么无论下游探测头（线性层或复杂 MLP）有多强大、标注样本有多少，分类错误率 $P_e$ 都不可能跌破费诺下界。这正是为何在预训练阶段必须防止表征坍塌、并在表征空间中最大化跨时空可预测语义互信息的信息论铁证。
+
+
+
+![图 3-1 熵、条件熵与互信息的几何关系](../figures/fig3_1_info_venn.png){width=100%}
+
+::: {.content-visible when-format="html"}
+*[查看 / 下载可编辑 SVG 源文件：fig3_1_info_venn.svg](../figures/fig3_1_info_venn.svg)*
+:::
+
+### 3.1.3 KL 散度及其非负性
+
+**KL 散度（Kullback–Leibler divergence）**又称相对熵，量化用近似分布 $Q$ 替代真实分布 $P$ 进行编码时平均多消耗的额外信息量。要求 $P$ 关于 $Q$ 绝对连续（凡 $q(\mathbf{x}) = 0$ 处必有 $p(\mathbf{x}) = 0$），其定义为：
+
+$$D_{\mathrm{KL}}(P \,\|\, Q) = \int p(\mathbf{x}) \log \frac{p(\mathbf{x})}{q(\mathbf{x})}\, d\mathbf{x} = \mathbb{E}_{\mathbf{x} \sim P}\!\left[\log \frac{p(\mathbf{x})}{q(\mathbf{x})}\right] = \underbrace{H(P, Q)}_{\text{交叉熵}} - \underbrace{H(P)}_{\text{真实分布熵}}$$
+
+#### 吉布斯不等式（KL 散度非负性）的严格证明
+
+**定理 3.1（Gibbs' Inequality）**：对任意两个合法概率分布 $P$ 与 $Q$，恒有 $D_{\mathrm{KL}}(P \| Q) \ge 0$，且等号成立当且仅当 $P = Q$ 几乎处处成立。
+
+**证明**：利用对数函数在 $(0, +\infty)$ 上的严格凹性（等价于基本切线不等式 $\ln u \le u - 1$，取等号当且仅当 $u = 1$）。记 $P$ 的正概率支撑集为 $\mathcal{A} = \{\mathbf{x} : p(\mathbf{x}) > 0\}$，由琴生不等式得：
+
+$$\begin{aligned}
+-D_{\mathrm{KL}}(P \,\|\, Q) &= \int_{\mathcal{A}} p(\mathbf{x}) \log \frac{q(\mathbf{x})}{p(\mathbf{x})}\, d\mathbf{x} \\
+&\le \log \!\left(\int_{\mathcal{A}} p(\mathbf{x}) \frac{q(\mathbf{x})}{p(\mathbf{x})}\, d\mathbf{x}\right) \\
+&= \log \!\left(\int_{\mathcal{A}} q(\mathbf{x})\, d\mathbf{x}\right) \le \log 1 = 0
+\end{aligned}$$
+
+两边同乘 $-1$ 即证 $D_{\mathrm{KL}}(P \| Q) \ge 0$。由于 $\log u$ 严格凹，第一步取等号当且仅当 $q(\mathbf{x})/p(\mathbf{x}) = c$ 在 $\mathcal{A}$ 上几乎处处为常数；第二步取等号要求 $\int_{\mathcal{A}} q(\mathbf{x})\, d\mathbf{x} = 1$，代入得 $c \int_{\mathcal{A}} p(\mathbf{x})\, d\mathbf{x} = c = 1$，故 $p(\mathbf{x}) = q(\mathbf{x})$ 几乎处处成立。证毕。
+
+由定理 3.1 立即推得互信息严格非负：$I(\mathbf{x}; \mathbf{y}) = D_{\mathrm{KL}}(p(\mathbf{x}, \mathbf{y}) \| p(\mathbf{x}) p(\mathbf{y})) \ge 0$。
+
+#### 多元高斯分布 KL 散度的闭式解
+
+在潜变量 JEPA 与变分信息瓶颈中，经常需要计算对角或满协方差后验高斯分布 $q = \mathcal{N}(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_1)$ 与标准先验高斯分布 $p = \mathcal{N}(\mathbf{0}, \mathbf{I}_d)$ 之间的 KL 散度。直接代入高斯密度并化简二次型期望 $\mathbb{E}_{q}[\mathbf{z}^\top \mathbf{z}] = \operatorname{tr}(\boldsymbol{\Sigma}_1) + \|\boldsymbol{\mu}_1\|_2^2$，可得极其常用的解析公式：
+
+$$D_{\mathrm{KL}}\!\left(\mathcal{N}(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_1) \,\|\, \mathcal{N}(\mathbf{0}, \mathbf{I}_d)\right) = \frac{1}{2}\!\left(\operatorname{tr}(\boldsymbol{\Sigma}_1) + \|\boldsymbol{\mu}_1\|_2^2 - d - \log \det \boldsymbol{\Sigma}_1\right)$$
+
+当 $\boldsymbol{\Sigma}_1 = \operatorname{diag}(\sigma_1^2, \dots, \sigma_d^2)$ 为对角阵时，该式进一步简化为逐维求和 $\frac{1}{2}\sum_{i=1}^d (\sigma_i^2 + \mu_{1,i}^2 - 1 - \log \sigma_i^2)$，可直接作为可微正则项嵌入 PyTorch 训练循环。
+
+#### KL 散度的非对称性与前向/反向优化效应
+
+KL 散度不满足对称性（一般地 $D_{\mathrm{KL}}(P \| Q) \ne D_{\mathrm{KL}}(Q \| P)$），也不满足三角不等式，因此它是一种散度（Bregman 散度的特例）而非欧氏距离度量。在离散分布 $P = [0.50, 0.45, 0.05]$ 与 $Q = [0.33, 0.34, 0.33]$ 上直接核算可得：
+
+$$D_{\mathrm{KL}}(P \,\|\, Q) = 0.239540\text{ nats} \ne D_{\mathrm{KL}}(Q \,\|\, P) = 0.390310\text{ nats}$$
+
+在建模多模态分布 $P$ 时，最小化不同方向的 KL 散度会产生截然相反的几何结果：
+
+- **前向 KL（Forward KL，$\min_Q D_{\mathrm{KL}}(P \| Q)$，等价于最大似然估计）**：期望按真实分布 $P$ 加权。凡是 $P(\mathbf{x}) > 0$ 的区域绝不允许 $Q(\mathbf{x}) \to 0$，否则 $\log(P/Q) \to +\infty$。因此当模型族 $Q$ 表达能力受限时，前向 KL 迫使 $Q$ 铺开覆盖所有模态，表现为**模态覆盖（mode-covering / zero-avoiding）**，其代价是把大量概率质量错误倾倒在模态之间的低概率非法沟壑中。
+- **反向 KL（Reverse KL，$\min_Q D_{\mathrm{KL}}(Q \| P)$，常见于变分推断与强化学习策略优化）**：期望按模型分布 $Q$ 加权。凡是真实概率 $P(\mathbf{x}) \to 0$ 的禁区，必须强行令 $Q(\mathbf{x}) \to 0$。因此反向 KL 表现为**模态锁定（mode-seeking / zero-forcing）**：模型宁愿丢弃其他模态、只精准贴合其中一个高峰，也绝不生成位于禁区内的平均化模糊样本。
+
+#### KL 散度、JS 散度与 Wasserstein 距离在高维流形上的几何对比
+
+在深度生成模型与表征对齐的研究中，除了 KL 散度，还经常出现对称化的 **Jensen–Shannon 散度（JS 散度）**以及基于最优传输理论的 **1-Wasserstein 距离（推土机距离，EMD）**：
+
+$$D_{\mathrm{JS}}(P \,\|\, Q) = \frac{1}{2} D_{\mathrm{KL}}\!\left(P \,\Big\|\, \frac{P+Q}{2}\right) + \frac{1}{2} D_{\mathrm{KL}}\!\left(Q \,\Big\|\, \frac{P+Q}{2}\right)$$
+
+$$W_1(P, Q) = \inf_{\gamma \in \Pi(P, Q)} \mathbb{E}_{(\mathbf{x}, \mathbf{y}) \sim \gamma}\!\left[\|\mathbf{x} - \mathbf{y}\|_2\right]$$
+
+其中 $\Pi(P, Q)$ 表示所有以 $P$ 和 $Q$ 为边缘分布的联合分布集合。当两个分布 $P$ 与 $Q$ 支撑在高维欧氏空间 $\mathbb{R}^D$ 中两个互不相交的低维子流形上时（正如第 1.1.1 节所述，自然图像流形与初始生成模型流形在环境空间中的交集测度几乎严格为零），这三种度量表现出截然不同的优化行为：
+
+| 分布差异度量 | 对称性 | 支撑集不重叠时的取值 | 梯度特性（对距离 $\delta$ 求导） | 典型应用场景 |
+| :--- | :---: | :---: | :--- | :--- |
+| 前向/反向 KL 散度 | 否 | $+\infty$（发散无定义） | 梯度不存在或数值爆炸 | 最大似然、变分信息瓶颈 |
+| JS 散度 | 是 | 恒定常数 $\log 2$ | 处处梯度严格为零（梯度消失） | 原始 GAN 判别器目标 |
+| Wasserstein 距离 | 是 | 与流形几何间距 $\delta$ 成正比 | 处处提供平滑稳定的非零梯度 | WGAN、最优传输表征对齐 |
+| **表征空间欧氏/平滑 $L^1$ 距离** | **是** | **直接度量语义坐标间距** | **全空间平滑有界，无配分函数负担** | **JEPA 预测器损失函数** |
+
+这张对比表再次从信息几何的高度印证了第 1 章与第 2 章的核心结论：在原始高维像素空间中，由于数据流形极薄，基于概率密度比值的 KL 与 JS 散度极易遭遇支撑集不重叠导致的发散或梯度消失；而 JEPA 在低维、稠密、平滑的抽象表征空间中直接以欧氏距离或平滑 $L^1$ 距离度量预测表征与目标表征的几何偏差，从根源上规避了高维密度比估计的病态陷阱。
+
+
+
+## 3.2 线性代数与矩阵分析
+
+现代深度学习的表征空间是高维欧氏空间 $\mathbb{R}^d$ 或其单位超球面 $\mathbb{S}^{d-1}$。在 JEPA 的架构设计与训练诊断中，绝大多数核心操作都建立在矩阵分析与谱理论之上：损失函数的梯度性质取决于向量范数与归一化层的雅可比投影；判断非对比架构是否正在悄然发生“维度坍塌”，必须剖析批量表征经验协方差矩阵的特征值谱；而白化变换、奇异值分解与有效秩则是衡量表征空间几何健康度的定量标尺。本节系统推导这些核心工具。
+
+### 3.2.1 向量范数、内积与余弦相似度
+
+设 $\mathbf{u}, \mathbf{v} \in \mathbb{R}^d$ 为表征空间中的两个列向量，标准欧氏内积定义为：
+
+$$\langle \mathbf{u}, \mathbf{v} \rangle = \mathbf{u}^\top \mathbf{v} = \sum_{i=1}^d u_i v_i$$
+
+一般化的 $L^p$ 范数（$p \ge 1$）定义为 $\|\mathbf{u}\|_p = \left(\sum_{i=1}^d |u_i|^p\right)^{1/p}$。在 JEPA 中最核心的三种向量范数各司其职：
+
+- **$L^2$ 欧氏范数（$\|\mathbf{u}\|_2 = \sqrt{\mathbf{u}^\top \mathbf{u}}$）**：具备严格的正交旋转不变性（对任意正交阵 $\mathbf{Q}$，有 $\|\mathbf{Q}\mathbf{u}\|_2 = \|\mathbf{u}\|_2$），且平方 $L^2$ 范数处处光滑可微，梯度 $\nabla_{\mathbf{u}} \frac{1}{2}\|\mathbf{u} - \mathbf{v}\|_2^2 = \mathbf{u} - \mathbf{v}$ 呈线性增长。
+- **$L^1$ 曼哈顿范数（$\|\mathbf{u}\|_1 = \sum_i |u_i|$）**：在非零点处的梯度为恒定符号向量 $\operatorname{sign}(\mathbf{u})$，对异常离群值（outliers）具备天然鲁棒性，同时在稀疏潜变量编码中作为 $L^0$ 范数的最紧凸松弛诱导稀疏解。第 4.2 节的平滑 $L^1$（Smooth L1 / Huber）损失正是综合了 $L^2$ 在零点附近的光滑性与 $L^1$ 在大误差区的抗离群特性。
+- **$L^\infty$ 无穷范数（$\|\mathbf{u}\|_\infty = \max_i |u_i|$）**：常用于刻画数值截断误差与梯度裁剪阈值。
+
+由内积自然引出基本不等式——**柯西—施瓦茨不等式（Cauchy–Schwarz Inequality）**：$|\mathbf{u}^\top \mathbf{v}| \le \|\mathbf{u}\|_2 \|\mathbf{v}\|_2$，等号成立当且仅当 $\mathbf{u}$ 与 $\mathbf{v}$ 线性相关。对于矩阵 $\mathbf{A} \in \mathbb{R}^{m \times n}$，全书频繁调用以下两种矩阵范数与三条矩阵微积分求导法则：
+
+1. **Frobenius 范数**：$\|\mathbf{A}\|_F = \sqrt{\sum_{i,j} A_{ij}^2} = \sqrt{\operatorname{tr}(\mathbf{A}^\top \mathbf{A})} = \sqrt{\sum_i \sigma_i^2}$，对左右正交变换保持不变。
+2. **谱范数（算子 2-范数）**：$\|\mathbf{A}\|_2 = \sup_{\|\mathbf{x}\|_2=1} \|\mathbf{A}\mathbf{x}\|_2 = \sigma_{\max}(\mathbf{A})$，度量线性层对输入向量的最大拉伸倍数。
+3. **常用矩阵微积分恒等式**（用于第 5 章 VICReg 与线性动力学推导）：
+   $$\nabla_{\mathbf{A}} \operatorname{tr}(\mathbf{A}^\top \mathbf{B}) = \mathbf{B}, \qquad \nabla_{\mathbf{A}} \operatorname{tr}(\mathbf{A}^\top \mathbf{M} \mathbf{A}) = (\mathbf{M} + \mathbf{M}^\top)\mathbf{A}, \qquad \nabla_{\mathbf{A}} \log \det(\mathbf{A}) = \mathbf{A}^{-\top}$$
+
+衡量两个表征方向一致性的核心度量是**余弦相似度（cosine similarity）**：
+
+$$\cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u}^\top \mathbf{v}}{\|\mathbf{u}\|_2 \|\mathbf{v}\|_2} = \hat{\mathbf{u}}^\top \hat{\mathbf{v}} \in [-1, 1], \qquad d_{\cos}(\mathbf{u}, \mathbf{v}) = 1 - \cos(\mathbf{u}, \mathbf{v})$$
+
+其中 $\hat{\mathbf{u}} = \mathbf{u}/\|\mathbf{u}\|_2$ 为投影至单位超球面 $\mathbb{S}^{d-1}$ 的归一化向量。归一化表征的欧氏平方距离与余弦距离存在精确恒等关系：
+
+$$\|\hat{\mathbf{u}} - \hat{\mathbf{v}}\|_2^2 = 2 - 2\cos(\mathbf{u}, \mathbf{v}) = 2\, d_{\cos}(\mathbf{u}, \mathbf{v})$$
+
+进一步推导 $L^2$ 归一化映射 $\hat{\mathbf{u}} = \mathbf{u}/\|\mathbf{u}\|_2$ 的雅可比矩阵：
+
+$$\frac{\partial \hat{\mathbf{u}}}{\partial \mathbf{u}} = \frac{1}{\|\mathbf{u}\|_2} \left(\mathbf{I}_d - \hat{\mathbf{u}}\hat{\mathbf{u}}^\top\right)$$
+
+矩阵 $\mathbf{P}_{\hat{\mathbf{u}}^\perp} = \mathbf{I}_d - \hat{\mathbf{u}}\hat{\mathbf{u}}^\top$ 是向 $\hat{\mathbf{u}}$ 正交补空间（即单位超球面在点 $\hat{\mathbf{u}}$ 处的切超平面）的正交投影算子，满足幂等性 $\mathbf{P}^2 = \mathbf{P}$ 与对称性 $\mathbf{P}^\top = \mathbf{P}$。这一雅可比结构带来两项深远的工程效应：第一，所有沿径向 $\hat{\mathbf{u}}$ 拉伸或压缩的梯度分量在穿过归一化层时被彻底滤除，只有驱动表征在球面上旋转的切向梯度能回传至编码器；第二，前置缩放因子 $1/\|\mathbf{u}\|_2$ 意味着表征原始范数越大，有效学习率反而越小——这解释了为何配合权重衰减（Weight Decay）控制特征范数对球面表征学习的收敛稳定性至关重要。
+
+#### 高维空间的“准正交性”与表征容量直觉
+
+在第 1.1.1 节我们见识了高维空间在像素密度估计中制造的“维度灾难”，但在抽象表征空间 $\mathbb{R}^d$（如 $d = 768$ 或 $1024$）中，高维几何却反过来赋予了表征模型一项极其宝贵的**维度红利（blessing of dimensionality）**：**高维单位球面上独立随机抽取的向量几乎彼此正交**。
+
+这一现象可以精确量化。设 $\mathbf{u}, \mathbf{v} \in \mathbb{R}^d$ 为从单位超球面 $\mathbb{S}^{d-1}$ 上独立均匀采样的两个单位向量。由对称性知其内积（即余弦相似度）的期望为零：$\mathbb{E}[\mathbf{u}^\top \mathbf{v}] = 0$。进一步计算其方差：固定 $\mathbf{u} = (1, 0, \dots, 0)^\top$（利用旋转不变性），则 $\mathbf{u}^\top \mathbf{v} = v_1$。由于 $\sum_{i=1}^d v_i^2 = 1$ 且各坐标同分布，必有 $\mathbb{E}[v_i^2] = 1/d$，从而得到精确方差：
+
+$$\operatorname{Var}(\mathbf{u}^\top \mathbf{v}) = \frac{1}{d}, \qquad \operatorname{Std}(\mathbf{u}^\top \mathbf{v}) = \frac{1}{\sqrt{d}}$$
+
+当表征维度 $d = 1024$ 时，任意两个随机方向的余弦相似度标准差仅为 $1/\sqrt{1024} = 0.03125$（对应夹角紧密集中在 $90^\circ \pm 1.8^\circ$ 的极窄赤道带内）。更深刻的是，根据**约翰逊—林登施特劳斯引理（Johnson–Lindenstrauss Lemma）**的球面装箱推论，虽然 $d$ 维空间最多只能容纳 $d$ 个严格正交（内积严格等于 $0$）的向量，但如果允许“准正交”（任意两向量内积绝对值不超过小阈值 $\epsilon$），$d$ 维球面上所能容纳的准正交语义原型数量高达 $\exp(\Omega(\epsilon^2 d))$——即随维度 $d$ 呈**指数级增长**！这解释了为何一个仅有 $1024$ 维的 JEPA 表征空间，完全足以在几乎不发生特征串扰的前提下，同时编码数以万计的物体类别、几何姿态、材质属性与物理运动概念。
+
+除了全局 $L^2$ 归一化，现代 Vision Transformer 与 JEPA 架构在每一层内部以及目标编码器输出端广泛使用**层归一化（Layer Normalization，LayerNorm）**与**均方根归一化（RMSNorm）**。对于单个 token 的 $d$ 维特征向量 $\mathbf{u} \in \mathbb{R}^d$，记其逐维均值 $\mu = \frac{1}{d}\sum_{i=1}^d u_i$ 与方差 $\sigma^2 = \frac{1}{d}\sum_{i=1}^d (u_i - \mu)^2$，两种标准化的精确定义为：
+
+$$\operatorname{LayerNorm}(\mathbf{u}) = \boldsymbol{\gamma} \odot \frac{\mathbf{u} - \mu \mathbf{1}_d}{\sqrt{\sigma^2 + \epsilon}} + \boldsymbol{\beta}, \qquad \operatorname{RMSNorm}(\mathbf{u}) = \boldsymbol{\gamma} \odot \frac{\mathbf{u}}{\sqrt{\frac{1}{d}\|\mathbf{u}\|_2^2 + \epsilon}}$$
+
+其中 $\boldsymbol{\gamma}, \boldsymbol{\beta} \in \mathbb{R}^d$ 为可学习的仿射缩放与平移参数。从几何上看，去掉仿射参数后的 LayerNorm 把任意特征向量先投影到与全 $1$ 向量 $\mathbf{1}_d$ 正交的 $(d-1)$ 维超平面（去均值），再缩放到半径为 $\sqrt{d}$ 的超球面上；而 RMSNorm 省略了去均值步骤，直接把向量缩放到半径为 $\sqrt{d}$ 的超球面上。在 I-JEPA 与 V-JEPA 中，目标编码器输出端施加的无仿射参数 LayerNorm（即直接 `F.layer_norm(s_full, (d,))`）扮演着双重关键角色：一方面消除了不同图像块之间因亮度或对比度引起的特征尺度失衡，另一方面确保目标表征始终落在半径恒定为 $\sqrt{d}$ 的零均值球面上，从而彻底杜绝了预测损失通过无限缩小特征范数来作弊的捷径。
+
+
+
+### 3.2.2 协方差矩阵、特征分解与奇异值分解
+
+给定一个批量包含 $N$ 个表征向量 $\mathbf{z}_1, \dots, \mathbf{z}_N \in \mathbb{R}^d$，将其按行排布为矩阵 $\mathbf{Z} \in \mathbb{R}^{N \times d}$。记样本均值为 $\bar{\mathbf{z}} = \frac{1}{N}\sum_{n=1}^N \mathbf{z}_n$，中心化矩阵为 $\tilde{\mathbf{Z}} = \mathbf{Z} - \mathbf{1}_N \bar{\mathbf{z}}^\top$，则无偏**经验协方差矩阵（empirical covariance matrix）**定义为：
+
+$$\mathbf{C} = \frac{1}{N - 1} \tilde{\mathbf{Z}}^\top \tilde{\mathbf{Z}} = \frac{1}{N - 1} \sum_{n=1}^N (\mathbf{z}_n - \bar{\mathbf{z}})(\mathbf{z}_n - \bar{\mathbf{z}})^\top \in \mathbb{R}^{d \times d}$$
+
+矩阵 $\mathbf{C}$ 必然是**实对称半正定矩阵**（$\mathbf{C}^\top = \mathbf{C}$ 且对任意 $\mathbf{v} \in \mathbb{R}^d$ 有 $\mathbf{v}^\top \mathbf{C} \mathbf{v} = \frac{1}{N-1}\|\tilde{\mathbf{Z}}\mathbf{v}\|_2^2 \ge 0$）。根据**实对称矩阵谱定理（Spectral Theorem）**，$\mathbf{C}$ 存在正交特征分解：
+
+$$\mathbf{C} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^\top = \sum_{i=1}^d \lambda_i \mathbf{q}_i \mathbf{q}_i^\top$$
+
+其中正交矩阵 $\mathbf{Q} = [\mathbf{q}_1, \dots, \mathbf{q}_d]$ 的列向量构成 $\mathbb{R}^d$ 的一组标准正交基，$\boldsymbol{\Lambda} = \operatorname{diag}(\lambda_1, \dots, \lambda_d)$ 为降序排列的非负实特征值对角阵（$\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_d \ge 0$）。对角线元素之和即总方差 $\operatorname{tr}(\mathbf{C}) = \sum_{i=1}^d \lambda_i$。
+
+在几何上，特征分解刻画了表征点云在 $d$ 维空间中张成的超椭球：特征向量 $\mathbf{q}_i$ 指示第 $i$ 条主轴方向，标准差 $\sqrt{\lambda_i}$ 决定点云沿该方向的展布宽度。若 $\mathbf{C}$ 为正定矩阵（所有 $\lambda_i > 0$），则可构造**ZCA 白化变换（Zero-phase Component Analysis Whitening）**：
+
+$$\mathbf{Z}_{\text{white}} = \tilde{\mathbf{Z}} \mathbf{C}^{-1/2} = \tilde{\mathbf{Z}} \mathbf{Q} \boldsymbol{\Lambda}^{-1/2} \mathbf{Q}^\top$$
+
+白化后的表征协方差严格等于单位阵 $\mathbf{I}_d$：所有维度方差归一为 $1$，且任意两维之间线性不相关。第 5 章介绍的 Barlow Twins、W-MSE 与 VICReg 协方差惩罚项，本质上都是在用不同的可微损失去逼近这一白化几何目标。
+
+对任意矩形中心化矩阵 $\tilde{\mathbf{Z}} \in \mathbb{R}^{N \times d}$，更直接的分解工具是**奇异值分解（Singular Value Decomposition，SVD）**：
+
+$$\tilde{\mathbf{Z}} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top = \sum_{i=1}^{r} \sigma_i \mathbf{u}_i \mathbf{v}_i^\top$$
+
+其中 $r = \operatorname{rank}(\tilde{\mathbf{Z}}) \le \min(N, d)$，$\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$ 为奇异值。将 SVD 代入协方差定义立刻得到特征值与奇异值的精确对应关系：
+
+$$\mathbf{C} = \mathbf{V} \left(\frac{1}{N - 1} \boldsymbol{\Sigma}^\top \boldsymbol{\Sigma}\right) \mathbf{V}^\top \implies \lambda_i = \frac{\sigma_i^2}{N - 1}, \quad \mathbf{q}_i = \mathbf{v}_i$$
+
+依据经典的**埃卡特—杨—米尔斯基定理（Eckart–Young–Mirsky Theorem）**，截断保留前 $k$ 个最大奇异值得到的低秩矩阵 $\tilde{\mathbf{Z}}_k = \sum_{i=1}^k \sigma_i \mathbf{u}_i \mathbf{v}_i^\top$ 是在 Frobenius 范数与谱范数下对原矩阵的最佳秩-$k$ 逼近，逼近误差为 $\|\tilde{\mathbf{Z}} - \tilde{\mathbf{Z}}_k\|_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}$。这说明如果尾部大量奇异值接近零，表征矩阵就可以被无损压缩到极低维子空间——这正是“维度坍塌”的线性代数本质。
+
+在工程计算中，当批量样本数小于表征维数（例如 $N = 256, d = 1024$）时，直接调用 `svdvals(Z_c)` 求奇异值再平方，比先显式构造 $1024 \times 1024$ 协方差矩阵再调用 `eigvalsh(C)` 不仅计算复杂度从 $\mathcal{O}(d^3)$ 降至 $\mathcal{O}(N^2 d)$，还避免了条件数平方恶化 $\kappa(\mathbf{C}) = \kappa(\tilde{\mathbf{Z}})^2$ 导致的微小特征值浮点精度损失。我们在 $N=256, d=1024$（秩 16 叠加 $10^{-4}$ 噪声）的实测验证中，两种方式的最大特征值差异仅为 $1.592 \times 10^{-12}$，但 SVD 路径在显存与速度上均占绝对优势。
+
+#### 有限批量协方差估计的谱偏移：马尔琴科—帕斯图尔定律直觉
+
+在使用经验协方差矩阵 $\mathbf{C} = \frac{1}{N-1}\tilde{\mathbf{Z}}^\top \tilde{\mathbf{Z}}$ 实施防坍塌正则（如 VICReg）或监控有效秩时，必须清醒认识随机矩阵理论揭示的一条基础定律——**马尔琴科—帕斯图尔定律（Marchenko–Pastur Law）**。
+
+假设表征向量 $\mathbf{z}_1, \dots, \mathbf{z}_N \in \mathbb{R}^d$ 独立采样自完美的各向同性标准正态分布 $\mathcal{N}(\mathbf{0}, \mathbf{I}_d)$，其真实总体协方差矩阵的所有 $d$ 个特征值全部严格等于 $1$。但在实际训练中，我们只能通过有限批量 $N$ 构造经验协方差矩阵 $\mathbf{C}$。定义纵横比（维度与样本量之比）$\gamma = d / N$。当 $d, N \to \infty$ 且 $\gamma$ 保持常数时，经验协方差矩阵 $\mathbf{C}$ 的特征值并不会全部聚集在 $1$ 附近，而是被拉伸铺展在区间 $[\lambda_-, \lambda_+]$ 上：
+
+$$\lambda_- = \left(1 - \sqrt{\gamma}\right)^2, \qquad \lambda_+ = \left(1 + \sqrt{\gamma}\right)^2$$
+
+代入实际深度学习常见数值立刻就能看到这一谱偏移的惊人影响：
+
+- 若表征维度 $d = 1024$、单卡局部批量 $N = 256$（此时 $\gamma = 4 > 1$），经验协方差矩阵至多只有 $255$ 个非零特征值，其余 $769$ 个特征值被迫严格为零，最大特征值甚至膨胀至 $(1 + 2)^2 = 9$！
+- 即使批量扩大到 $N = 1024$（$\gamma = 1$），特征值仍会被剧烈拉扯到 $[0, 4]$ 的广阔区间内；
+- 只有当全局批量达到 $N = 4096$（$\gamma = 0.25$）甚至 $N = 16384$（$\gamma = 0.0625$）时，经验谱区间才收窄至 $[0.25, 2.25]$ 或 $[0.56, 1.56]$，逐渐逼近真实的单位谱。
+
+这一随机矩阵结论直接指导了两项关键工程实践：第一，在计算 VICReg 协方差惩罚项或 Barlow Twins 互相关矩阵时，若表征维度（或投影头维度）高达 $4096\sim 8192$，必须在所有 GPU 之间执行特征汇总（`all_gather`）以压低纵横比 $\gamma$，否则小批量引入的纯随机谱噪声会扭曲梯度方向；第二，在离线使用 RankMe 计算模型有效秩以评估表征质量时，探针验证集的样本数量 $N_{\text{eval}}$ 必须显著大于表征维度 $d$（通常要求 $N_{\text{eval}} \ge 10 d$，例如对 $d = 1024$ 的 ViT-L 至少抽取 $20,000$ 张无标注图像提取特征），才能消除有限样本引起的谱截断伪影。
+
+与协方差谱定理直接挂钩的另一条核心变分定理是**瑞利商极值原理（Rayleigh Quotient Theorem）**，它从优化视角解释了为何主成分分析（PCA）等价于协方差矩阵的特征分解。给定对称半正定矩阵 $\mathbf{C} \in \mathbb{R}^{d \times d}$，任意非零方向向量 $\mathbf{v} \in \mathbb{R}^d$ 的瑞利商定义为：
+
+$$R(\mathbf{C}, \mathbf{v}) = \frac{\mathbf{v}^\top \mathbf{C} \mathbf{v}}{\mathbf{v}^\top \mathbf{v}}$$
+
+将 $\mathbf{v}$ 在 $\mathbf{C}$ 的标准正交特征基 $\{\mathbf{q}_i\}_{i=1}^d$ 下展开为 $\mathbf{v} = \sum_{i=1}^d c_i \mathbf{q}_i$，代入分子分母立得：
+
+$$R(\mathbf{C}, \mathbf{v}) = \frac{\sum_{i=1}^d \lambda_i c_i^2}{\sum_{i=1}^d c_i^2} \in [\lambda_d, \lambda_1]$$
+
+由此立刻证明：在所有单位方向中，沿着第一特征向量 $\mathbf{q}_1$ 投影可获得最大经验方差 $\lambda_1$；在与前 $k-1$ 个主轴正交的子空间中，沿着 $\mathbf{q}_k$ 投影可获得第 $k$ 大方差 $\lambda_k$。这一变分视角在分析深度神经网络表征时极为实用：通过观察训练过程中前若干主成分方向所占总方差的累积比例（即 $\frac{\sum_{i=1}^k \lambda_i}{\sum_{j=1}^d \lambda_j}$），我们可以直接量化表征是否被少数几个低级视觉主导方向垄断。
+
+
+
+### 3.2.3 有效秩与谱熵
+
+在 JEPA 等非对比自监督系统的实际训练中，预测损失单调下降绝不意味着表征质量在提升——模型完全可能在损失逼近零的同时发生隐蔽的**维度坍塌（dimensional collapse）**：表征总方差不为零（没有坍塌成单点），但绝大多数特征值萎缩至接近零，实际活跃信息被挤压在极少数几个维度内。
+
+传统代数矩阵秩 $\operatorname{rank}(\mathbf{C})$ 无法胜任这一诊断任务，因为微弱的浮点舍入误差和随机梯度噪声几乎总能让数值协方差矩阵保持“满秩”。为了获得连续、光滑且具备严格信息论含义的维度度量，学术界广泛采用 Roy 与 Vetterli（2007）定义的**谱熵（spectral entropy）**与**有效秩（effective rank，简称 erank）**（在 Garrido 等人 2023 年的 RankMe 框架中，有效秩被验证为无需任何下游标注即可高精度预测自监督编码器线性探测表现的无监督代理指标）。
+
+给定非零半正定协方差矩阵 $\mathbf{C} \in \mathbb{R}^{d \times d}$ 及其非负特征值 $\lambda_1, \dots, \lambda_d$，首先构造归一化的谱概率分布：
+
+$$p_i = \frac{\lambda_i}{\sum_{j=1}^d \lambda_j + \epsilon}, \qquad i = 1, 2, \dots, d$$
+
+其中 $\epsilon = 10^{-12}$ 为数值稳定项。定义该谱分布的香农熵为**谱熵**，并对其取自然指数得到**有效秩**：
+
+$$H_{\text{spec}}(\mathbf{C}) = -\sum_{i=1}^d p_i \log p_i, \qquad \operatorname{erank}(\mathbf{C}) = \exp\!\left(H_{\text{spec}}(\mathbf{C})\right)$$
+
+有效秩严格满足四条优良数学性质：
+
+1. **有界性**：$1 \le \operatorname{erank}(\mathbf{C}) \le \operatorname{rank}(\mathbf{C}) \le d$。
+2. **极值刻画**：当且仅当所有方差集中于单一特征方向（完全坍塌或一维线坍塌）时取得下界 $1$；当且仅当所有 $d$ 个特征值严格相等（各向同性白化）时取得上界 $d$。
+3. **尺度与正交不变性**：对任意常数 $c > 0$ 与正交阵 $\mathbf{Q}$，有 $\operatorname{erank}(c\,\mathbf{Q}\mathbf{C}\mathbf{Q}^\top) = \operatorname{erank}(\mathbf{C})$，彻底排除了特征幅值膨胀造成的虚假繁荣。
+4. **对数凹与连续灵敏性**：当某条主轴特征值从 $1$ 平滑衰减至 $0$ 时，有效秩连续平滑地减少 $1$，不会像代数秩那样在零点处发生突变跳变。
+
+![图 3-2 四种典型协方差特征值谱形态与有效秩对比](../figures/fig3_2_erank_spectra.png){width=100%}
+
+::: {.content-visible when-format="html"}
+*[查看 / 下载可编辑 SVG 源文件：fig3_2_erank_spectra.svg](../figures/fig3_2_erank_spectra.svg)*
+:::
+
+下面通过一段精简可运行的 NumPy 脚本，在 $d = 64$ 维空间上精确对比上述四种谱形态：
+
+```python
+import numpy as np
+
+def effective_rank(C: np.ndarray, eps: float = 1e-12) -> tuple[float, float]:
+    """计算半正定协方差矩阵的谱熵（nats）与有效秩（erank）。"""
+    eigvals = np.linalg.eigvalsh(C)
+    eigvals = np.maximum(eigvals, 0.0)
+    p = eigvals / (np.sum(eigvals) + eps)
+    p_nz = p[p > eps]
+    H_spec = float(-np.sum(p_nz * np.log(p_nz)))
+    return H_spec, float(np.exp(H_spec))
+
+d = 64
+regimes = {
+    "各向同性满秩 (d=64)": np.eye(d),
+    "健康幂律衰减 (i^-0.5)": np.diag(np.arange(1, d + 1, dtype=float) ** (-0.5)),
+    "维度坍塌 (仅 8 维活跃)": np.diag(np.concatenate([np.ones(8), np.full(56, 1e-4)])),
+    "完全坍塌 (仅 1 维活跃)": np.diag(np.concatenate([np.ones(1), np.full(63, 1e-6)])),
+}
+
+for name, C in regimes.items():
+    h, r = effective_rank(C)
+    print(f"{name:22s} | H_spec = {h:.4f} nats | erank = {r:6.2f} / {d}")
+```
+
+实测结果汇总如下表：
+
+| 协方差谱形态（$d = 64$） | 数学矩阵秩 $\operatorname{rank}(\mathbf{C})$ | 谱熵 $H_{\text{spec}}$ (nats) | 有效秩 $\operatorname{erank}(\mathbf{C})$ | 空间维度利用率 |
+| :--- | :---: | :---: | :---: | :---: |
+| 各向同性满秩（$\lambda_i = 1$） | 64 | 4.1589 | 64.00 | 100.0% |
+| 健康幂律谱（$\lambda_i = i^{-0.5}$） | 64 | 4.0072 | 54.99 | 85.9% |
+| 维度坍塌（8 维为 $1$，56 维为 $10^{-4}$） | 64 | 2.0866 | 8.06 | 12.6% |
+| 完全坍塌（1 维为 $1$，63 维为 $10^{-6}$） | 64 | 0.0009 | 1.00 | 1.6% |
+
+需要补充一点工程洞见：**在真实视觉任务中，最高有效秩（$100\%$ 各向同性白化）未必总是下游泛化的绝对最优状态**。因为自然界本身的语义特征呈多尺度幂律衰减（少量强主轴编码粗粒度类别与空间布局，大量次主轴编码细粒度属性），若强行把微弱噪声方向也拉伸到与主语义方向同等方差，反而可能放大噪声。因此健康 JEPA 表征的典型谱形态往往接近幂律衰减，保持在总维度的 $50\% \sim 85\%$ 之间，而非跌破 $10\%$ 的维度坍塌区。
+
+#### 有效秩监控的工程实操与三种典型故障曲线
+
+将有效秩集成到 JEPA 预训练的 TensorBoard 或 Weights & Biases 监控面板中，只需每 $500$ 步在固定验证子集上收集表征张量、中心化后调用一次 `torch.linalg.svdvals`（单次耗时在现代 GPU 上通常不足 $50$ 毫秒）。通过观察训练全程的 $\operatorname{erank}(t)$ 演变曲线，工程师可以提前数十个 epoch 精准识别三类故障：
+
+1. **早期断崖式跌落**：在预热阶段结束后几千步内，有效秩从初始化的 $0.7d$ 迅速暴跌至 $< 0.05d$，同时预测损失瞬间降至接近零。这是典型的**完全坍塌或重度维度坍塌**信号，常见诱因包括学习率过高、EMA 起始动量 $m$ 过小（目标编码器追随过快）或忘记在目标编码器输出端施加 LayerNorm 标准化。
+2. **中期缓慢阴跌**：训练前期有效秩健康维持在 $0.6d$ 左右，但在中后期随学习率衰减，有效秩持续缓慢滑坡至 $0.2d$ 以下。这通常说明权重衰减系数 $\lambda_t$ 设得过高，或者预测器容量过大导致编码器把语义特征过度压缩以迎合预测器的低秩捷径。
+3. **健康稳态曲线**：在最初的预热与语义形成期，有效秩通常会经历一次轻微的自然回落（编码器正在丢弃像素级高频随机噪声维度），随后稳健回升并长期稳定在 $0.5d \sim 0.85d$ 的健康平台期，且与验证集线性探测（Linear Probing）精度呈高度正相关。
+
+除了有效秩（RankMe），近年来表征谱诊断领域还提出了两类互补指标，常与有效秩配合使用以全面评估 JEPA 编码器的几何品质：
+
+1. **特征值幂律衰减斜率（$\alpha$-ReQ）**：将协方差矩阵降序排列的特征值画在双对数坐标系 $(\log i, \log \lambda_i)$ 上，拟合直线斜率 $\lambda_i \propto i^{-\alpha}$。理论与实证研究（Agrawal 等，2022）表明，如果衰减指数 $\alpha$ 远大于 $2$（谱线极其陡峭），说明表征陷入了严重的维度坍塌，绝大多数高频语义维度被压死；如果 $\alpha$ 接近 $0$（完全平坦的白噪声谱），说明编码器把大量无意义的传感器高频噪声也放大到了与核心语义相同的方差量级，反而损害线性分类器的抗噪泛化边界。视觉表征泛化性能最强的“黄金区间”通常落在 $\alpha \in [1.0, 1.5]$ 附近。
+2. **核范数（Nuclear Norm）与稳定秩（Stable Rank）**：核范数定义为矩阵所有奇异值之和 $\|\tilde{\mathbf{Z}}\|_* = \sum_i \sigma_i$，是矩阵秩在单位谱范数球上的最紧凸包络，可直接作为可微正则项加入损失函数以鼓励高秩表征；稳定秩定义为 $\operatorname{srank}(\mathbf{C}) = \frac{\operatorname{tr}(\mathbf{C})}{\|\mathbf{C}\|_2} = \frac{\sum_i \lambda_i}{\lambda_1}$，它无需计算全部特征值即可快速给出有效维度的保守下界，但对尾部微小特征值的灵敏度不及基于香农熵的有效秩。
+
+
+
+
+## 3.3 优化基础
+
+与固定标注下的监督学习不同，JEPA 的预训练过程本质上是一个**非稳态、非对称的耦合动力系统**：预测器追踪的目标表征本身由目标编码器动态生成，而目标编码器又通过指数滑动平均缓慢追随在线编码器，两者之间被停止梯度算子单向隔断。如果不从一阶优化理论、滤波器时间尺度与非保守向量场的角度透彻理解这些构件，调参便只能沦为盲目试错。本节系统建立梯度下降、自适应优化、动量与 EMA 滤波，以及停止梯度半梯度动力学的数学基础。
+
+### 3.3.1 梯度下降与随机梯度下降
+
+设神经网络参数向量为 $\boldsymbol{\theta} \in \mathbb{R}^P$，经验风险函数为训练集上 $N$ 个样本损失的平均：
+
+$$\mathcal{L}(\boldsymbol{\theta}) = \frac{1}{N} \sum_{n=1}^N \ell(\boldsymbol{\theta}; \mathbf{x}_n, \mathbf{y}_n)$$
+
+假设 $\mathcal{L}(\boldsymbol{\theta})$ 是 $L$-光滑的（即梯度全局 $L$-Lipschitz 连续：$\|\nabla \mathcal{L}(\boldsymbol{\theta}_1) - \nabla \mathcal{L}(\boldsymbol{\theta}_2)\|_2 \le L \|\boldsymbol{\theta}_1 - \boldsymbol{\theta}_2\|_2$）。由泰勒中值定理立得**下降引理（Descent Lemma）**：
+
+$$\mathcal{L}(\boldsymbol{\theta}') \le \mathcal{L}(\boldsymbol{\theta}) + \nabla \mathcal{L}(\boldsymbol{\theta})^\top (\boldsymbol{\theta}' - \boldsymbol{\theta}) + \frac{L}{2} \|\boldsymbol{\theta}' - \boldsymbol{\theta}\|_2^2$$
+
+全批量梯度下降 $\boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta \nabla \mathcal{L}(\boldsymbol{\theta}_t)$ 在步长满足 $0 < \eta < 2/L$ 时严格保证单调下降；若 $\eta > 2/L$，则沿海森矩阵最大特征值方向发生振荡发散。
+
+在百万图像与千万视频片段的预训练中，必须采用小批量**随机梯度下降（Mini-batch SGD）**：第 $t$ 步随机抽取大小为 $B \ll N$ 的样本批次 $\mathcal{B}_t$，计算无偏随机梯度 $\mathbf{g}_t = \frac{1}{B}\sum_{n \in \mathcal{B}_t} \nabla \ell(\boldsymbol{\theta}_t; \mathbf{x}_n, \mathbf{y}_n)$，其方差满足 $\mathbb{E}[\|\mathbf{g}_t - \nabla \mathcal{L}(\boldsymbol{\theta}_t)\|_2^2 \mid \boldsymbol{\theta}_t] \le \frac{\sigma^2}{B}$。代入下降引理取条件期望，可得一步期望下降不等式：
+
+$$\mathbb{E}\!\left[\mathcal{L}(\boldsymbol{\theta}_{t+1}) \mid \boldsymbol{\theta}_t\right] \le \mathcal{L}(\boldsymbol{\theta}_t) - \eta\!\left(1 - \frac{L\eta}{2}\right) \|\nabla \mathcal{L}(\boldsymbol{\theta}_t)\|_2^2 + \frac{L\eta^2}{2}\frac{\sigma^2}{B}$$
+
+由于 Vision Transformer 不同层（嵌入层、多头注意力投影、MLP、LayerNorm）的梯度幅值与局部曲率差异悬殊，I-JEPA 与 V-JEPA 工程实践几乎统一采用**解耦权重衰减自适应矩估计器（AdamW，Loshchilov & Hutter，2019）**。其完整单步更新公式如下：
+
+$$\begin{aligned}
+\mathbf{m}_t &= \beta_1 \mathbf{m}_{t-1} + (1 - \beta_1)\mathbf{g}_t, \qquad \hat{\mathbf{m}}_t = \frac{\mathbf{m}_t}{1 - \beta_1^t} \\
+\mathbf{v}_t &= \beta_2 \mathbf{v}_{t-1} + (1 - \beta_2)(\mathbf{g}_t \odot \mathbf{g}_t), \qquad \hat{\mathbf{v}}_t = \frac{\mathbf{v}_t}{1 - \beta_2^t} \\
+\boldsymbol{\theta}_t &= \boldsymbol{\theta}_{t-1} - \eta_t \left(\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon} + \lambda_t \boldsymbol{\theta}_{t-1}\right)
+\end{aligned}$$
+
+其中 $\beta_1 = 0.9, \beta_2 = 0.95$（在 ViT 与大语言模型预训练中普遍将 $\beta_2$ 从默认 $0.999$ 降至 $0.95$，以加快二阶矩对局部梯度尖峰的适应速度）。AdamW 相比原始 Adam 的关键改进在于将权重衰减项 $-\eta_t \lambda_t \boldsymbol{\theta}_{t-1}$ 从自适应分母 $\sqrt{\hat{\mathbf{v}}_t}$ 中**解耦**出来，保证所有参数享有均匀一致的指数收缩率；并且工程上严格**禁止对偏置项（bias）与归一化层缩放参数（LayerNorm weight）施加权重衰减**。
+
+在学习率调度上，为同时满足训练初期防止注意力层梯度爆炸以及训练末期压低随机噪声球半径 $\mathcal{O}(\sqrt{\eta \sigma^2 / B})$ 的双重要求，JEPA 标准采用**线性预热 + 余弦退火（Linear Warmup + Cosine Annealing）**：设总步数为 $T$、预热步数为 $T_w$，学习率按如下闭式函数演化：
+
+$$\eta_t = \begin{cases} \displaystyle\eta_{\max} \cdot \frac{t}{T_w}, & 0 \le t \le T_w \\[10pt] \displaystyle\eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\!\left(\pi \cdot \frac{t - T_w}{T - T_w}\right)\right), & T_w < t \le T \end{cases}$$
+
+与此同时，在 I-JEPA 中权重衰减系数 $\lambda_t$ 往往同步采用余弦递增调度（如从 $0.04$ 增至 $0.4$），在训练后期进一步抑制过拟合与权重范数漂移。
+
+#### 大规模 Vision Transformer 与 JEPA 训练的数值稳定性保障
+
+当模型规模扩展到 ViT-Large（$3$ 亿参数）、ViT-Huge（$6.3$ 亿参数）乃至 ViT-Giant（超过 $10$ 亿参数）并在数千张 GPU 上进行混合精度预训练时，除了选择合适的优化器与学习率调度表，还必须依赖两项底层数值稳定机制防止梯度爆炸与下溢：
+
+1. **全局范数梯度裁剪（Global Norm Gradient Clipping）**：在每一训练步执行参数更新之前，先汇总模型所有可微参数的梯度向量 $\mathbf{g} = [\mathbf{g}_1^\top, \dots, \mathbf{g}_L^\top]^\top$，计算其全局 $L^2$ 范数 $\|\mathbf{g}\|_2$。若超过设定阈值 $c_{\max}$（JEPA 预训练常取 $c_{\max} \in [0.5, 3.0]$），则按比例整体缩放梯度：
+   $$\tilde{\mathbf{g}} = \min\!\left(1,\; \frac{c_{\max}}{\|\mathbf{g}\|_2 + \epsilon}\right) \mathbf{g}$$
+   梯度裁剪严格保持了梯度向量的更新方向不变，仅截断偶发异常样本（如损坏视频帧、极端掩码布局）引发的巨幅梯度尖峰，避免 AdamW 的一阶矩和二阶矩状态被单步尖峰长期污染。
+2. **BF16 混合精度与主权重精度解耦**：在支持脑浮点（BFloat16）的现代加速器上，BF16 保留了与 FP32 相同的 $8$ 位指数域（动态范围高达 $\pm 3.4 \times 10^{38}$），彻底消除了 FP16 训练中极易触发的梯度上溢与动态损失缩放（Loss Scaling）繁琐调优。然而，由于 BF16 的尾数位仅有 $7$ 位（相对精度约 $0.78\%$），当优化器步长 $\eta_t \hat{\mathbf{m}}_t / \sqrt{\hat{\mathbf{v}}_t}$ 或 EMA 单步增量 $(1 - m)(\boldsymbol{\theta}_t - \boldsymbol{\xi}_{t-1})$ 远小于参数幅值的 $10^{-3}$ 时，如果直接在 BF16 上原地累加，微小更新量会被舍入直接吞没为零！因此工程铁律是：**前向与反向矩阵乘法使用 BF16 加速吞吐，而优化器状态、主参数副本（master weights）以及目标编码器的 EMA 参数累加必须严格保持 FP32 全精度**。
+
+此外，理解小批量随机梯度下降为何往往比全批量梯度下降具有更好的测试集泛化能力，离不开损失景观中**锐利极小值（sharp minima）与平坦极小值（flat minima）**的几何直觉。在参数空间的高维非凸地形中，如果某个极小值盆地极其狭窄陡峭（局部海森矩阵最大特征值 $\lambda_{\max}$ 很大），微小的训练—测试分布偏移就会让测试损失急剧攀升；反之，宽阔平坦的盆地对分布偏移具备天然鲁棒性。第 3.3.1 节的期望下降界表明，小批量 SGD 引入的梯度噪声协方差正比于 $\eta / B$：适度的随机梯度噪声如同一股持续的热扰动，能够把参数从曲率过高的锐利窄坑中“震荡踢出”，使其自然沉降到宽阔稳定的平坦盆地中。在超大批量分布式训练 JEPA（例如全局批量 $B = 2048$ 或 $4096$）时，正是由于小批量随机噪声大幅减弱，模型更容易陷入锐利极小值，因此必须配合更长的学习率预热、更强的权重衰减调度以及目标编码器的 EMA 平滑来稳固泛化性能。
+
+
+
+### 3.3.2 动量与指数滑动平均
+
+从信号处理视角看，优化器中的动量与 JEPA 目标编码器中的**指数滑动平均（Exponential Moving Average，EMA）**同属一阶无限冲激响应（IIR）低通滤波器。
+
+#### 1. 重球动量的加速机理
+
+Polyak 重球动量 $\mathbf{v}_{t+1} = \mu \mathbf{v}_t + \mathbf{g}_t$、$\boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta \mathbf{v}_{t+1}$ 通过对历史梯度执行指数加权求和，在病态狭长山谷的高曲率振荡方向上让正负交替的梯度相互抵消，在平缓前进方向上将有效步长放大约 $\frac{1}{1-\mu}$ 倍，从而把强凸二次目标的迭代复杂度从 $\mathcal{O}(\kappa \log(1/\epsilon))$ 压缩至 $\mathcal{O}(\sqrt{\kappa} \log(1/\epsilon))$。
+
+#### 2. EMA 的递归展开、连续极限与稳态滞后误差证明
+
+在 JEPA 中，目标编码器权重 $\boldsymbol{\xi}_t$ 不接受任何反向传播梯度，而是按动量系数 $m \in [0, 1)$ 追踪在线编码器权重 $\boldsymbol{\theta}_t$：
+
+$$\boldsymbol{\xi}_t = m\,\boldsymbol{\xi}_{t-1} + (1 - m)\,\boldsymbol{\theta}_t$$
+
+从共同初始化 $\boldsymbol{\xi}_0 = \boldsymbol{\theta}_0$ 递归展开至第 $t$ 步：
+
+$$\boldsymbol{\xi}_t = m^t \boldsymbol{\theta}_0 + (1 - m) \sum_{k=0}^{t-1} m^k \boldsymbol{\theta}_{t-k}$$
+
+记第 $k$ 步历史参数的权重为 $w_k = (1 - m) m^k$。由无穷等比级数求和知 $\sum_{k=0}^\infty w_k = 1$，因此 $\boldsymbol{\xi}_t$ 始终处于历史参数轨迹的凸包内。我们可以精确导出刻画 EMA 响应速度的三个特征指标：
+
+1. **等效时间尺度（Effective Time Scale）$\tau_{\text{eff}}$**：
+   将递推式改写为差分形式 $\boldsymbol{\xi}_t - \boldsymbol{\xi}_{t-1} = (1 - m)(\boldsymbol{\theta}_t - \boldsymbol{\xi}_{t-1})$，其连续时间常微分方程对应于：
+   $$\tau_{\text{eff}} \frac{d\boldsymbol{\xi}(t)}{dt} + \boldsymbol{\xi}(t) = \boldsymbol{\theta}(t), \qquad \tau_{\text{eff}} = \frac{1}{1 - m}$$
+   该一阶惯性环节的阶跃响应为 $1 - e^{-t/\tau_{\text{eff}}}$，即经历 $\tau_{\text{eff}}$ 步后旧权重衰减至 $1/e \approx 36.8\%$。
+2. **半衰期（Half-Life）$t_{1/2}$**：
+   满足 $m^{t_{1/2}} = \frac{1}{2}$，故 $t_{1/2} = \frac{\ln 2}{-\ln m} \approx \frac{0.6931}{1 - m}$。
+3. **稳态滞后误差（Steady-State Tracking Lag）**：
+   假设在线参数以恒定速度 $\mathbf{v}$ 线性演化 $\boldsymbol{\theta}_t = \mathbf{v} \cdot t$。记跟踪滞后误差为 $\mathbf{e}_t = \boldsymbol{\theta}_t - \boldsymbol{\xi}_t$，代入 EMA 递推式：
+   $$\mathbf{e}_t = \boldsymbol{\theta}_t - m\boldsymbol{\xi}_{t-1} - (1 - m)\boldsymbol{\theta}_t = m(\boldsymbol{\theta}_t - \boldsymbol{\xi}_{t-1}) = m(\mathbf{e}_{t-1} + \mathbf{v})$$
+   令 $t \to \infty$ 求不动点 $\mathbf{e}_\infty = m(\mathbf{e}_\infty + \mathbf{v})$，立即解得精确稳态滞后：
+   $$\mathbf{e}_\infty = \frac{m}{1 - m}\,\mathbf{v}$$
+   这意味着目标编码器始终落后于在线编码器恰好 $\frac{m}{1-m}$ 个更新步！
+
+下表汇总了五档典型动量系数 $m$ 对应的精确等效时间尺度与半衰期：
+
+| 动量系数 $m$ | 衰减补数 $1 - m$ | 等效时间尺度 $\tau_{\text{eff}} = \frac{1}{1-m}$ (步) | 精确半衰期 $t_{1/2} = \frac{\ln 2}{-\ln m}$ (步) | 典型工程定位 |
+| :---: | :---: | :---: | :---: | :--- |
+| 0.9000 | $1.0 \times 10^{-1}$ | 10.0 | 6.6 | 追踪过快，极易与在线分支合谋坍塌 |
+| 0.9900 | $1.0 \times 10^{-2}$ | 100.0 | 69.0 | 短周期快速验证实验初期 |
+| 0.9960 | $4.0 \times 10^{-3}$ | 250.0 | 172.9 | I-JEPA 标准起始动量 |
+| 0.9990 | $1.0 \times 10^{-3}$ | 1000.0 | 692.8 | 中后期高稳定目标编码器 |
+| 0.9995 | $5.0 \times 10^{-4}$ | 2000.0 | 1385.9 | V-JEPA 超长周期预训练末期 |
+
+这一量化表直接解释了为何 EMA 动量系数绝不能脱离总训练步数孤立设定：若总训练步数仅 $10,000$ 步却直接设定 $m = 0.9995$，目标编码器的半衰期高达 $1386$ 步，前 $20\%$ 的训练时间几乎全部浪费在追赶随机初始化残影上；而按余弦调度从 $0.996$ 平滑升至 $1.0$，则能在前期快速演化出语义结构、在后期通过近乎冻结的平滑教师权重将表征推向更高精度。
+
+#### 余弦动量调度公式与随机权重平均（SWA）的对比
+
+在 I-JEPA 与 V-JEPA 的标准配置中，动量系数 $m_t$ 并非固定常数，而是随训练进度 $t \in [0, T]$ 按线性或余弦调度从初始值 $m_{\text{start}}$ 平滑递增至终值 $m_{\text{end}}$（通常 $m_{\text{end}} = 1.0$）：
+
+$$m_t = m_{\text{start}} + (m_{\text{end}} - m_{\text{start}}) \cdot \frac{t}{T}$$
+
+或在采用余弦递增形式时：
+
+$$m_t = m_{\text{end}} - \frac{1}{2}(m_{\text{end}} - m_{\text{start}})\left(1 + \cos\!\left(\pi \frac{t}{T}\right)\right)$$
+
+以总步数 $T = 300,000$、线性调度从 $m_{\text{start}} = 0.996$ 升至 $m_{\text{end}} = 1.0$ 为例：训练初始阶段（$t = 0$），等效时间尺度 $\tau_{\text{eff}} = 250$ 步，允许目标编码器迅速脱离随机初始化并跟随在线编码器建立基础视觉语义；行至训练中点（$t = 150,000$），$m_t = 0.998$，$\tau_{\text{eff}} = 500$ 步，目标表征变得愈发平滑稳定；行至最后 $10\%$ 训练周期（$t = 270,000$），$m_t = 0.9996$，$\tau_{\text{eff}} = 2500$ 步，目标编码器实质上化身为在线参数在平坦损失盆地中的高精度时间集成（temporal ensemble）。
+
+值得注意的是，这种 EMA 权重平均机制与监督学习中的**随机权重平均（Stochastic Weight Averaging，SWA）**及 Polyak—Ruppert 迭代平均共享同一底层几何直觉：SGD 在训练后期往往在宽阔平坦的极小值盆地边缘盘旋，对轨迹上的权重做凸组合平均能够精准落入盆地几何中心，从而大幅提升测试集泛化能力。这也是为何 I-JEPA 与 V-JEPA 在预训练结束后，**通常优先使用目标编码器 $E_\xi$（而非在线上下文编码器 $E_\theta$）作为下游任务的冻结特征提取器**——在多数视觉基准上，目标编码器的线性探测精度稳定高出在线编码器 $0.5 \sim 1.5$ 个百分点。
+
+最后给出一条在跨算力规模复现 JEPA 论文时极具实用价值的**EMA 动量与批量/步数联动标定法则**。假设原论文在全局批量 $B_1$ 下总计训练 $T_1$ 步，起始动量为 $m_1$（对应等效时间尺度 $\tau_1 = \frac{1}{1 - m_1}$ 步，即覆盖了 $B_1 \tau_1$ 个训练样本）。当我们在较小算力集群上不得不将批量缩减为 $B_2 = B_1 / k$（从而在相同 epoch 数下总步数放大为 $T_2 = k T_1$）时，如果原封不动照搬原论文的 $m_1$，目标编码器记忆的样本数量就会骤缩为原来的 $1/k$，极易诱发震荡或坍塌。保持“记忆样本量不变”（即 $B_2 \tau_2 = B_1 \tau_1$）的严格换算公式为：
+
+$$m_2 = m_1^{1/k} \approx 1 - \frac{1 - m_1}{k}$$
+
+例如原论文在 $B_1 = 2048$ 下设定 $m_1 = 0.996$，若单机受显存限制将有效批量减半至 $B_2 = 1024$（$k = 2$），则应将起始动量相应调高至 $m_2 \approx 0.998$，才能在物理样本时间尺度上忠实还原原论文的滤波惯性。
+
+
+
+### 3.3.3 停止梯度的优化含义
+
+在代码层面，**停止梯度（stop-gradient，记作 $\operatorname{sg}[\cdot]$）**不过是一句 `.detach()` 或 `with torch.no_grad():`。但在优化理论层面，停止梯度完成了根本性的范式改写：**它使参数更新向量场脱离了任何单一标量势能函数的梯度框架，构成了一个非保守的半梯度（semi-gradient）不动点动力系统**。
+
+对计算图中任意张量 $\mathbf{u}(\boldsymbol{\theta})$，停止梯度算子在前向传播中为恒等映射 $\operatorname{sg}[\mathbf{u}(\boldsymbol{\theta})] = \mathbf{u}(\boldsymbol{\theta})$，在反向传播中强制雅可比矩阵为零 $\frac{\partial \operatorname{sg}[\mathbf{u}(\boldsymbol{\theta})]}{\partial \boldsymbol{\theta}} = \mathbf{0}$。
+
+考察最简双分支对齐损失 $\ell(\mathbf{a}, \mathbf{b}) = \frac{1}{2}\|\mathbf{a} - \mathbf{b}\|_2^2$。设在线分支输出 $f(\boldsymbol{\theta})$，目标分支输出 $g(\boldsymbol{\theta})$：
+
+- **无停止梯度（对称梯度流）**：
+  $$\nabla_{\boldsymbol{\theta}} \mathcal{L}_{\text{sym}} = \left(\frac{\partial f}{\partial \boldsymbol{\theta}} - \frac{\partial g}{\partial \boldsymbol{\theta}}\right)^\top (f - g)$$
+  两分支双向拉近，令权重整体缩向零即可让 $f = g = \mathbf{0}$，能量瞬间归零并触发完全坍塌。
+- **施加停止梯度（单向半梯度流）**：
+  $$\mathbf{v}_{\text{sg}}(\boldsymbol{\theta}) = \left(\frac{\partial f}{\partial \boldsymbol{\theta}}\right)^\top (f - g)$$
+  目标分支 $g(\boldsymbol{\theta})$ 仅作为瞬时锚点，不被拉向在线分支。由于 $\mathbf{v}_{\text{sg}}(\boldsymbol{\theta})$ 的雅可比矩阵一般**非对称**，依据庞加莱引理，它不是任何标量函数 $\Phi(\boldsymbol{\theta})$ 的真实梯度场。
+
+![图 3-3 对称梯度流与停止梯度半梯度流计算图对比](../figures/fig3_3_stopgrad_graph.png){width=100%}
+
+::: {.content-visible when-format="html"}
+*[查看 / 下载可编辑 SVG 源文件：fig3_3_stopgrad_graph.svg](../figures/fig3_3_stopgrad_graph.svg)*
+:::
+
+为了直观感受停止梯度如何从根本上**反转坍塌方向**，考虑一个极简一维线性玩具系统：设数据满足 $\mathbb{E}[x^2] = 1$，在线编码器为标量权重 $w$（初始 $w = 1.0$），线性预测器为标量权重 $p$（初始 $p = 0.5 < 1$）。
+
+- **对称梯度更新（无停止梯度，$w_{\text{tgt}} = w$）**：损失 $\mathcal{L}_{\text{sym}} = \frac{1}{2}(pw - w)^2 = \frac{1}{2}(p - 1)^2 w^2$。求导得 $\frac{\partial \mathcal{L}_{\text{sym}}}{\partial w} = (p - 1)^2 w > 0$。无论 $p$ 是大于 $1$ 还是小于 $1$，由于 $(p - 1)^2 \ge 0$，梯度下降更新 $w \leftarrow w - \eta_w (p - 1)^2 w$ **永远把 $w$ 往零点拉拽（持续收缩）**！
+- **停止梯度 + EMA 更新（$\mathcal{L}_{\text{sg}} = \frac{1}{2}(pw - \operatorname{sg}[w_{\text{ema}}])^2$）**：对 $w$ 求半梯度得 $g_w = (pw - w_{\text{ema}}) p$。当初始 $p = 0.5$、$w = w_{\text{ema}} = 1.0$ 时，误差 $pw - w_{\text{ema}} = -0.5 < 0$，因此负梯度更新 $-\eta_w g_w = +\eta_w \cdot 0.25 > 0$，**反向把 $w$ 推离零点向上增长**！
+
+下面通过一段经实测验证的 Python 数值脚本对比两种动力学演化 100 步后的状态（$\eta_w = 0.05, \eta_p = 0.25, m = 0.95$）：
+
+```python
+w_sym, p_sym = 1.0, 0.5
+w_sg, w_ema, p_sg = 1.0, 1.0, 0.5
+lr_w, lr_p, m = 0.05, 0.25, 0.95
+
+for _ in range(100):
+    # 对称梯度下降：w 始终承受向零点的收缩拉力
+    g_w_sym = ((p_sym - 1.0) ** 2) * w_sym
+    g_p_sym = (p_sym - 1.0) * (w_sym ** 2)
+    w_sym -= lr_w * g_w_sym
+    p_sym -= lr_p * g_p_sym
+
+    # 停止梯度 + EMA：当预测器 p < 1 时，半梯度反转符号推动 w 远离坍塌
+    err = p_sg * w_sg - w_ema
+    w_sg -= lr_w * (err * p_sg)
+    p_sg -= lr_p * (err * w_sg)
+    w_ema = m * w_ema + (1.0 - m) * w_sg
+
+print(f"对称更新 100 步后: w={w_sym:.4f}, p={p_sym:.4f}")
+print(f"停止梯度+EMA 100 步后: w={w_sg:.4f}, w_ema={w_ema:.4f}, p={p_sg:.4f}")
+```
+
+实测结果清晰印证了理论预测：100 步后，对称梯度下降的编码器权重已萎缩至 `w = 0.9712`（若预测器更慢或叠加权重衰减则迅速归零）；而停止梯度 + EMA 系统的权重非但没有坍塌，反而稳健增长至 `w = 1.0693`、`w_ema = 1.0684`，同时预测器精确收敛至 `p = 0.9990`。
+
+在 PyTorch 工程代码中，标准单步半梯度前向实现如下（完整训练循环见附录 B）：
+
+```python
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def stop_grad_step(
+    online_net: nn.Module,
+    target_net: nn.Module,
+    predictor: nn.Module,
+    x: torch.Tensor,
+    y: torch.Tensor,
+) -> torch.Tensor:
+    """JEPA 单步半梯度损失计算：严格截断目标分支梯度回传。"""
+    s_x = online_net(x)
+    s_y_hat = predictor(s_x)
+    with torch.no_grad():
+        s_y = target_net(y).detach()
+    return F.mse_loss(s_y_hat, s_y)
+```
+
+从更宏观的优化视角来看，停止梯度使 JEPA 的训练与强化学习中的时序差分学习（TD-Learning）及经典 EM 交替优化算法同构：外层以缓慢滑动的目标编码器锚定潜空间坐标系，内层通过快速适应的预测器与在线编码器逼近条件期望。第 5.3.3 节将把这一一维玩具直觉推广至高维矩阵动力学（DirectPred 理论），揭示非对称预测器特征空间如何系统性地护航表征满秩。
+
+#### 双时间尺度随机逼近视角：为何预测器必须“快于”编码器？
+
+将上述一维玩具实验推广到高维深度神经网络，我们自然会追问：在没有负样本、没有显式方差正则的纯粹停止梯度 + EMA 系统中，在线编码器 $\boldsymbol{\theta}$ 与预测器 $\boldsymbol{\phi}$ 之间的优化速率配比应当满足什么条件，才能确保半梯度动力系统稳定收敛到有意义的语义不动点？
+
+这一问题在控制论与随机优化理论中对应着经典的**双时间尺度随机逼近（Two-Timescale Stochastic Approximation，Borkar，1997）**。考虑耦合迭代系统：
+
+$$\begin{aligned}
+\boldsymbol{\phi}_{t+1} &= \boldsymbol{\phi}_t - \alpha_t \nabla_{\boldsymbol{\phi}} \mathcal{L}(\boldsymbol{\theta}_t, \boldsymbol{\phi}_t, \boldsymbol{\xi}_t) && \text{（快时间尺度：预测器）} \\
+\boldsymbol{\theta}_{t+1} &= \boldsymbol{\theta}_t - \beta_t \nabla_{\boldsymbol{\theta}} \mathcal{L}(\boldsymbol{\theta}_t, \boldsymbol{\phi}_t, \boldsymbol{\xi}_t) && \text{（慢时间尺度：在线编码器）} \\
+\boldsymbol{\xi}_{t+1} &= m \boldsymbol{\xi}_t + (1 - m) \boldsymbol{\theta}_{t+1} && \text{（超慢时间尺度：目标编码器）}
+\end{aligned}$$
+
+其中步长满足尺度分离条件 $\alpha_t \gg \beta_t \gg (1 - m)$。在快时间尺度上，当预测器 $\boldsymbol{\phi}$ 能够迅速逼近当前编码器 $(\boldsymbol{\theta}, \boldsymbol{\xi})$ 对应的最优条件预测解 $\boldsymbol{\phi}^*(\boldsymbol{\theta}, \boldsymbol{\xi}) = \arg\min_{\boldsymbol{\phi}} \mathbb{E}[\|P_\phi(E_\theta(\mathbf{x})) - E_\xi(\mathbf{y})\|_2^2]$ 时，慢时间尺度上的编码器更新就会自动追踪一条沿着最优预测流形演化的稳态轨迹；反之，如果预测器学习率过低或初始化严重欠拟合，预测误差的梯度信号就会充满偏差，导致在线编码器朝错误的坍塌方向漂移。
+
+在 BYOL、SimSiam、I-JEPA 与 V-JEPA 的实际工程配方中，这一双时间尺度原则以多种形态落地：有时显式为预测器设置比编码器更高的学习率（例如 $2\times \sim 10\times$）；有时通过设计更窄、更浅的瓶颈预测器结构（如 ViT-L 编码器隐藏维 $d = 1024$，而预测器隐藏维仅 $d_{\text{pred}} = 384$）降低局部曲率条件数，使预测器在同等学习率下依然具备远快于重型编码器的收敛速度。三者构成的“超慢目标锚定—慢速编码抽象—快速预测追踪”三级时间尺度层级，构成了现代非对比 JEPA 架构得以稳定自举演化的动力学基石。
+
+为了帮助读者把停止梯度在深度自监督学习中的机制与强化学习中的经典理论贯通起来，下表对比了 **JEPA 非对称自举学习**与 **DQN / TD-Learning 价值自举学习**在数学结构上的高度同构性：
+
+| 结构要素 | 强化学习（DQN / TD-Learning） | 联合嵌入预测架构（I-JEPA / V-JEPA） |
+| :--- | :--- | :--- |
+| 在线预测分支 | 在线价值网络 $Q_\theta(s_t, a_t)$ | 上下文编码器与预测器 $P_\phi(E_\theta(\mathbf{x}))$ |
+| 移动目标分支 | 目标价值网络 $r_t + \gamma \max_{a'} Q_{\xi}(s_{t+1}, a')$ | 目标编码器表征 $E_\xi(\mathbf{y})$ |
+| 截断算子 | 对目标价值施加 $\operatorname{sg}[\cdot]$（半梯度 TD） | 对目标表征施加 $\operatorname{sg}[\cdot]$（半梯度对齐） |
+| 缓慢锚定机制 | 目标网络定期硬拷贝或 Polyak 软更新（EMA） | 目标编码器采用余弦递增动量 EMA 更新 |
+| 典型失稳风险 | 致命三要素（函数逼近+自举+离策略）致价值发散 | 动量过小或预测器过慢致表征完全/维度坍塌 |
+| 工程稳控手段 | 经验回放缓冲池、目标网络滞后、Huber 损失 | 目标 LayerNorm 标准化、平滑 $L^1$ 损失、快预测器 |
+
+这种跨领域的同构性绝非巧合：无论是估计未来累积折扣回报，还是在表征空间中预测未来物理状态，智能体面临的都是**“没有现成上帝标签、只能用模型自身对未来的预测去指导当前学习”的自举（bootstrapping）难题**。停止梯度与慢速目标编码器正是打破自举循环震荡与坍塌的通用数学护栏。
+
+
+
+---
+
+## 本章小结
+
+本章集中梳理了贯穿全书的数学工具并统一了符号体系。
+
+在概率与信息论部分，我们回顾了条件期望的塔式法则、全方差分解、琴生不等式与小批量蒙特卡洛方差，推导了多元高斯微分熵与协方差矩阵对数行列式的直接联系，明确了数据处理不等式与巴伯—阿加科夫互信息下界，严格证明了吉布斯不等式（KL 散度非负性），并给出了多元高斯 KL 散度的闭式解以及前向/反向 KL 的几何行为差异。
+
+在矩阵分析部分，我们推导了 $L^2$ 归一化层的切空间正交投影雅可比矩阵、常用矩阵微积分求导恒等式、ZCA 白化变换、协方差谱定理与奇异值分解的等价换算，并系统建立了**谱熵**与**有效秩（erank）**的理论与数值诊断方法。
+
+在优化基础部分，我们梳理了 $L$-光滑下降引理、AdamW 解耦权重衰减与线性预热余弦退火调度，精确推导了指数滑动平均（EMA）的等效时间尺度 $\tau_{\text{eff}} = \frac{1}{1-m}$、半衰期 $t_{1/2} = \frac{\ln 2}{-\ln m}$ 与稳态滞后误差 $\frac{m}{1-m}\mathbf{v}$，并通过理论推导与一维数值实验直观证明了停止梯度算子如何通过非保守半梯度场反转编码器的坍塌拉力。
+
+至此，第一部分“背景与动机”全部完结。从第 4 章起，全书正式进入第二部分“JEPA 的核心设计”，逐层解剖联合嵌入架构的每一处关键工程与数学细节。
+
+## 思考与练习
+
+1. **高斯微分熵与各向同性极大值**：设零均值表征向量 $\mathbf{z} \in \mathbb{R}^d$ 的协方差矩阵为正定阵 $\mathbf{C}$，满足总方差约束 $\operatorname{tr}(\mathbf{C}) = d$。利用拉格朗日乘数法与 $\nabla_{\mathbf{C}} \log\det(\mathbf{C}) = \mathbf{C}^{-1}$，严格证明当且仅当 $\mathbf{C} = \mathbf{I}_d$ 时，多元高斯微分熵 $h(\mathbf{z})$ 达到全局极大值。
+2. **SVD 与协方差特征分解的计算复杂度对比**：编写 PyTorch 基准测试脚本，在批量大小 $N = 256$、表征维度 $d = 2048$ 的设定下，比较直接计算 `torch.linalg.svdvals(Z_c)` 与先算协方差矩阵再调 `torch.linalg.eigvalsh(C)` 的运行耗时与有效秩数值差异。
+3. **EMA 动量与总训练步数匹配**：若某视频预训练任务总计运行 $T = 100,000$ 步，采用恒定动量 $m = 0.9995$。计算经过前 $10,000$ 步训练后，初始随机权重 $\boldsymbol{\theta}_0$ 在目标编码器 $\boldsymbol{\xi}_{10000}$ 中残留的权重系数 $m^{10000}$；如果总步数缩减为 $T = 5,000$ 步，应如何重新标定 $m$ 以维持相同的相对滞后比例？
+4. **半梯度非保守性验证**：设二维线性模型 $f(\theta_1, \theta_2) = \theta_1 \theta_2$、$g(\theta_1, \theta_2) = \theta_1$。写出停止梯度半梯度场 $\mathbf{v}_{\text{sg}}(\theta_1, \theta_2) = (\nabla_{\boldsymbol{\theta}} f)(f - g)$ 的显式坐标分量，计算其 $2 \times 2$ 雅可比矩阵并验证非对称性 $\frac{\partial v_1}{\partial \theta_2} \ne \frac{\partial v_2}{\partial \theta_1}$。

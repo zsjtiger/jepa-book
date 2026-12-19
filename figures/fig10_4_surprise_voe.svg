@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 10-4</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">隐空间惊奇度与物理直觉违背检测（VoE）</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">当物体违背恒常性凭空消失时，JEPA 在隐空间中立即产生剧烈的预测误差尖峰。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="60" y="132" width="1080" height="572" rx="16" fill="#f8fafc" stroke="#d9dee7"/>
+<rect x="134" y="172" width="926" height="440" rx="10" fill="#ffffff" stroke="#d9dee7"/>
+<rect x="380" y="174" width="320" height="436" fill="#d97706" fill-opacity="0.08"/>
+<line x1="380" y1="174" x2="380" y2="610" stroke="#d97706" stroke-width="1.8" stroke-dasharray="6 4"/>
+<line x1="700" y1="174" x2="700" y2="610" stroke="#d97706" stroke-width="1.8" stroke-dasharray="6 4"/>
+<rect x="450" y="192" width="180" height="26" rx="13.0" fill="#fffbeb" stroke="#d97706" stroke-width="1"/><text x="540.0" y="209.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#d97706">球位于挡板后（遮挡期）</text>
+<line x1="134" y1="612" x2="134" y2="162" stroke="#1f2937" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+<line x1="134" y1="612" x2="1084" y2="612" stroke="#1f2937" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+<text x="152" y="190" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#1f2937">隐空间惊奇度 Surprise(t) = ‖ŝ_t − s_t‖₁</text>
+<text x="1044" y="654" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="13.5" font-weight="700" fill="#1f2937">时间步 t</text>
+<text x="380" y="636" text-anchor="middle" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="13" fill="#d97706">t_occ（遮挡开始）</text>
+<text x="700" y="636" text-anchor="middle" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="13" fill="#d97706">t_emerge（重现时刻）</text>
+<path d="M 150 532 L 1030 532" fill="none" stroke="#16a34a" stroke-width="3.6"/>
+<path d="M 150 526 L 672 526 C 690 526, 704 238, 728 238 C 752 238, 768 518, 800 520 L 1030 520" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+<circle cx="728" cy="238" r="8" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+<g filter="url(#shadow-sm)">
+<rect x="758" y="224" width="280" height="96" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="758" y="224" width="280" height="6" rx="3" fill="#dc2626"/>
+<g transform="translate(772,240) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#dc2626" fill-opacity="0.11"/><polygon points="14,5.5 23,21.5 5,21.5" fill="#dc2626" opacity="0.18" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round"/><line x1="14" y1="11" x2="14" y2="16" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="18.8" r="1.2" fill="#dc2626"/></g>
+<text x="806" y="256" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#dc2626">不可能视频（违背物理）</text>
+<text x="774" y="282.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">球从遮挡后凭空消失</text>
+<text x="774" y="299.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#dc2626">触发剧烈预测误差峰值！</text>
+</g>
+<g filter="url(#shadow-sm)">
+<rect x="758" y="424" width="280" height="82" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="758" y="424" width="280" height="6" rx="3" fill="#16a34a"/>
+<g transform="translate(772,440) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><circle cx="14" cy="14" r="8" fill="#16a34a" opacity="0.16" stroke="#16a34a" stroke-width="1.8"/><path d="M10 14 L12.8 16.8 L18.2 11.2" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="806" y="456" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#16a34a">可能视频（符合预期）</text>
+<text x="774" y="482.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">球按预期速度滚出挡板</text>
+<text x="774" y="499.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#16a34a">惊奇度维持极低基线</text>
+</g>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第三部分 从图像到视频 · 第 10 章 更大规模的视频世界模型</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">10-4</text>
+  </g>
+</svg>

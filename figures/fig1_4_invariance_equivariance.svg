@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="manifold-ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Page Background -->
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+
+  <!-- Top accent line -->
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <!-- Caption Block -->
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 1-4</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="23" font-weight="700" fill="#1f2937">不同建模范式在“干扰不变性”与“结构等变性”二维平面上的位置</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">JEPA 避开像素重建的过度等变与强增强对比学习的过度不变，兼顾语义抽象与几何推理。</text>
+  </g>
+
+  <!-- Footer -->
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第一部分 背景与动机 · 第 1 章 为什么要在像素之外预测</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">1-4</text>
+  </g>
+
+  <!-- Coordinate Plane -->
+  <g id="quadrant-plane">
+    <rect x="116" y="138" width="1028" height="532" rx="16" fill="#f8fafc" stroke="#d9dee7" stroke-width="1"/>
+
+    <!-- Soft corner zone tints -->
+    <rect x="630" y="140" width="512" height="264" rx="14" fill="#16a34a" fill-opacity="0.06"/>
+    <rect x="118" y="140" width="512" height="264" rx="14" fill="#d97706" fill-opacity="0.04"/>
+    <rect x="118" y="404" width="512" height="264" rx="14" fill="#dc2626" fill-opacity="0.04"/>
+    <rect x="630" y="404" width="512" height="264" rx="14" fill="#7c3aed" fill-opacity="0.04"/>
+
+    <!-- Fine coordinate grid -->
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="244" y1="140" x2="244" y2="668"/>
+      <line x1="372" y1="140" x2="372" y2="668"/>
+      <line x1="500" y1="140" x2="500" y2="668"/>
+      <line x1="758" y1="140" x2="758" y2="668"/>
+      <line x1="886" y1="140" x2="886" y2="668"/>
+      <line x1="1014" y1="140" x2="1014" y2="668"/>
+      <line x1="118" y1="228" x2="1142" y2="228"/>
+      <line x1="118" y1="316" x2="1142" y2="316"/>
+      <line x1="118" y1="492" x2="1142" y2="492"/>
+      <line x1="118" y1="580" x2="1142" y2="580"/>
+    </g>
+
+    <!-- Quadrant Dividers -->
+    <line x1="630" y1="142" x2="630" y2="666" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8 6"/>
+    <line x1="120" y1="404" x2="1140" y2="404" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8 6"/>
+
+    <!-- Axes -->
+    <line x1="116" y1="670" x2="116" y2="124" stroke="#1f2937" stroke-width="2.5" marker-end="url(#arrow-slate)"/>
+    <line x1="116" y1="670" x2="1156" y2="670" stroke="#1f2937" stroke-width="2.5" marker-end="url(#arrow-slate)"/>
+
+    <!-- Axis Labels + Low/High markers -->
+    <text x="88" y="404" text-anchor="middle" transform="rotate(-90 88 404)" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14.5" font-weight="700" fill="#1f2937">结构等变性（保留空间几何 / 姿态 / 运动规律）</text>
+    <text x="104" y="652" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">弱</text>
+    <text x="104" y="156" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">强</text>
+
+    <text x="630" y="710" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14.5" font-weight="700" fill="#1f2937">干扰不变性（过滤像素噪声与无关高频纹理）</text>
+    <text x="136" y="692" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">弱</text>
+    <text x="1126" y="692" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">强</text>
+
+    <!-- Corner Zone Labels -->
+    <text x="140" y="164" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#d97706" opacity="0.85">过度等变区</text>
+    <text x="1120" y="164" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#16a34a">理想世界表征区</text>
+    <text x="140" y="654" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#dc2626" opacity="0.85">信息坍塌区</text>
+    <text x="1120" y="654" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="700" fill="#7c3aed" opacity="0.85">过度不变区</text>
+
+    <!-- Positioning Anchor Dots on 2D Plane -->
+    <circle cx="204" cy="212" r="14" fill="#d97706" fill-opacity="0.18"/>
+    <circle cx="204" cy="212" r="7" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+    <line x1="211" y1="218" x2="236" y2="234" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3 2"/>
+
+    <circle cx="1062" cy="204" r="18" fill="#16a34a" fill-opacity="0.22"/>
+    <circle cx="1062" cy="204" r="8" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+    <line x1="1054" y1="210" x2="1028" y2="228" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="3 2"/>
+
+    <circle cx="186" cy="602" r="14" fill="#dc2626" fill-opacity="0.18"/>
+    <circle cx="186" cy="602" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+    <line x1="193" y1="596" x2="226" y2="574" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3 2"/>
+
+    <circle cx="1062" cy="602" r="14" fill="#7c3aed" fill-opacity="0.18"/>
+    <circle cx="1062" cy="602" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+    <line x1="1055" y1="596" x2="1028" y2="574" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="3 2"/>
+
+    <!-- Top-Left Card: MAE -->
+    <g id="card-mae" filter="url(#shadow)">
+      <rect x="228" y="218" width="372" height="156" rx="13" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+      <rect x="228" y="218" width="372" height="7" rx="3.5" fill="#d97706"/>
+      <g transform="translate(552,238) scale(1.000)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#d97706" fill-opacity="0.12"/>
+      <rect x="6" y="6" width="6.5" height="6.5" rx="1.2" fill="#d97706"/>
+      <rect x="15.5" y="6" width="6.5" height="6.5" rx="1.2" fill="#d97706" fill-opacity="0.38"/>
+      <rect x="6" y="15.5" width="6.5" height="6.5" rx="1.2" fill="#d97706" fill-opacity="0.38"/>
+      <rect x="15.5" y="15.5" width="6.5" height="6.5" rx="1.2" fill="#d97706"/>
+    </g>
+      <text x="252" y="256" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="700" fill="#d97706">像素重建模型 (MAE)</text>
+      <text x="252" y="280" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="700" fill="#1f2937">对噪声与结构均过度保留</text>
+      <text x="252" y="308" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">- 被迫保留局部亮度、相位与噪点</text>
+      <text x="252" y="330" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">- 冻结特征线性探测性能较弱</text>
+      <text x="252" y="352" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">- 依赖全参数端到端微调清洗特征</text>
+    </g>
+
+    <!-- Top-Right Card: JEPA (highlighted) -->
+    <g id="card-jepa" filter="url(#shadow)">
+      <rect x="658" y="218" width="384" height="156" rx="13" fill="url(#jepa-grad)" stroke="#16a34a" stroke-width="2.2"/>
+      <rect x="658" y="218" width="384" height="7" rx="3.5" fill="#16a34a"/>
+      <circle cx="1008" cy="252" r="13" fill="#16a34a"/>
+      <path d="M 1002 252 L 1007 257 L 1015 247" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+      <text x="682" y="256" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="700" fill="#16a34a">联合嵌入预测 (JEPA)</text>
+      <text x="682" y="280" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="700" fill="#1f2937">过滤高频干扰，保留几何与动力学</text>
+      <text x="682" y="308" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">- 丢弃无法跨时空预测的 G<tspan dy="3" font-size="9">nuisance</tspan><tspan dy="-3">&#8203;</tspan> 干扰</text>
+      <text x="682" y="330" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">- 条件预测保留 G<tspan dy="3" font-size="9">struct</tspan><tspan dy="-3">&#8203;</tspan> 位置与动作等变</text>
+      <text x="682" y="352" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#1f2937">- 冻结特征兼具语义可分与几何精度</text>
+    </g>
+
+    <!-- Bottom-Left Card: Collapsed -->
+    <g id="card-collapsed" filter="url(#shadow)">
+      <rect x="228" y="434" width="372" height="156" rx="13" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+      <rect x="228" y="434" width="372" height="7" rx="3.5" fill="#dc2626"/>
+      <circle cx="566" cy="468" r="13" fill="#dc2626"/>
+      <path d="M 560 462 L 572 474 M 572 462 L 560 474" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+      <text x="252" y="472" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="700" fill="#dc2626">完全坍塌的平凡解</text>
+      <text x="252" y="498" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#1f2937">f(x) = const（丢失全部信息）</text>
+      <text x="252" y="528" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">- 无防坍塌约束时，预测误差轻易归零</text>
+      <text x="252" y="550" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">- 所有输入折叠为同一点，丧失区分度</text>
+    </g>
+
+    <!-- Bottom-Right Card: SimCLR -->
+    <g id="card-simclr" filter="url(#shadow)">
+      <rect x="658" y="434" width="384" height="156" rx="13" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+      <rect x="658" y="434" width="384" height="7" rx="3.5" fill="#7c3aed"/>
+      <g transform="translate(994,454) scale(0.875)">
+      <rect x="0" y="0" width="32" height="32" rx="8" fill="#7c3aed" fill-opacity="0.12"/>
+      <circle cx="10.5" cy="11" r="3" fill="#7c3aed"/>
+      <circle cx="21.5" cy="11" r="3" fill="#7c3aed"/>
+      <line x1="13.5" y1="11" x2="18.5" y2="11" stroke="#7c3aed" stroke-width="1.9"/>
+      <circle cx="16" cy="22" r="3" fill="none" stroke="#7c3aed" stroke-width="1.9"/>
+      <line x1="12" y1="14.5" x2="14.4" y2="19" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="2 2"/>
+      <line x1="20" y1="14.5" x2="17.6" y2="19" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="2 2"/>
+    </g>
+      <text x="682" y="472" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="700" fill="#7c3aed">强增强对比学习 (SimCLR)</text>
+      <text x="682" y="496" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12.5" font-weight="700" fill="#1f2937">类别强，但抹杀几何与色彩细节</text>
+      <text x="682" y="524" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">- 随机裁剪与色彩抖动强行拉近视图</text>
+      <text x="682" y="546" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">- 丢失位置、朝向与颜色等等变信息</text>
+      <text x="682" y="568" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11.5" fill="#64748b">- 难以直接迁移至医学影像与机器人</text>
+    </g>
+  </g>
+</svg>

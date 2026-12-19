@@ -1,0 +1,130 @@
+/* JEPA Book Project — Editorial HTML Typography */
+
+:root {
+  --brand-green: #1E7A55;
+  --brand-green-soft: #ecfdf5;
+  --ink: #1f2937;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --surface: #f8fafc;
+}
+
+body {
+  font-family: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  line-height: 1.82;
+  letter-spacing: 0.01em;
+}
+
+h1.title, h1 {
+  color: #0f172a;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  border-bottom: 2px solid var(--brand-green);
+  padding-bottom: 0.35rem;
+  margin-top: 2rem;
+}
+
+h2 {
+  color: #0f172a;
+  font-weight: 700;
+  margin-top: 2.2rem;
+  padding-left: 0.65rem;
+  border-left: 4px solid var(--brand-green);
+}
+
+h3 {
+  color: #1e293b;
+  font-weight: 700;
+  margin-top: 1.6rem;
+}
+
+p {
+  margin-bottom: 1.05rem;
+  text-align: justify;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.4rem auto 0.5rem auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  background: #ffffff;
+}
+
+p:has(> em:only-child) {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+  margin-bottom: 1.6rem;
+}
+
+a {
+  color: var(--brand-green);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.93rem;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+thead th {
+  background: var(--brand-green);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.65rem 0.8rem;
+  border: none;
+}
+
+tbody td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr:nth-child(even) {
+  background: var(--surface);
+}
+
+pre {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  padding: 1rem 1.15rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+blockquote {
+  border-left: 4px solid var(--brand-green);
+  background: var(--brand-green-soft);
+  padding: 0.85rem 1.2rem;
+  border-radius: 0 8px 8px 0;
+  color: #1e293b;
+}
+
+#quarto-sidebar {
+  background: #fbfcfd;
+  border-right: 1px solid var(--border);
+}
+
+.sidebar-title {
+  color: var(--brand-green);
+  font-weight: 700;
+}

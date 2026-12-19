@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 5-3</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">对比方法（行推开）与非对比特征正则（列去相关）的矩阵对照</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">InfoNCE 在 B×B 样本行间施压；VICReg / Barlow Twins 直接约束 d×d 特征列的方差与正交性。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="390" y="128" width="420" height="32" rx="16.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/><text x="600.0" y="148.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#2563eb">批量表征矩阵 Z ∈ ℝ^{B×d}（B 个样本，d 个特征维度）</text>
+<rect x="40" y="186" width="540" height="520" rx="15" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/><rect x="62" y="172" width="320" height="28" rx="14" fill="#7c3aed" filter="url(#shadow-sm)"/><text x="222.0" y="191" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">对比方法 (InfoNCE)：作用在行与行之间</text>
+<rect x="92" y="240" width="320" height="40" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/><text x="114" y="265" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#1f2937">样本 1 : z_1ᵀ</text><rect x="92" y="294" width="320" height="40" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/><text x="114" y="319" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#1f2937">样本 2 : z_2ᵀ</text><rect x="92" y="348" width="320" height="40" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/><text x="114" y="373" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#1f2937">样本 3 : z_3ᵀ</text><rect x="92" y="402" width="320" height="40" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/><text x="114" y="427" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#1f2937">样本 B : z_Bᵀ</text>
+<line x1="434" y1="260" x2="482" y2="260" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+<line x1="434" y1="314" x2="482" y2="314" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+<line x1="434" y1="368" x2="482" y2="368" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+<line x1="434" y1="422" x2="482" y2="422" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+<line x1="486" y1="252" x2="486" y2="430" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="5 3"/>
+<text x="518" y="346" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" font-weight="700" fill="#7c3aed">拉远</text>
+<g filter="url(#shadow-sm)">
+<rect x="74" y="492" width="472" height="178" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="74" y="492" width="472" height="6" rx="3" fill="#7c3aed"/>
+<g transform="translate(88,508) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#7c3aed" fill-opacity="0.11"/><circle cx="12.5" cy="12.5" r="6" fill="none" stroke="#7c3aed" stroke-width="1.9"/><line x1="17" y1="17" x2="22" y2="22" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/></g>
+<text x="122" y="524" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#7c3aed">计算特征：B×B 相似度矩阵</text>
+<text x="90" y="550.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">• 在样本维度上强行推开不同实例的向量</text>
+<text x="90" y="572.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#dc2626">• 复杂度 O(B²d)，需大批量负样本支撑</text>
+<text x="90" y="594.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">• 易产生假负样本碰撞（同类物体被推远）</text>
+<text x="90" y="616.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">• 通过均匀性防止单点坍塌</text>
+</g>
+<rect x="620" y="186" width="540" height="520" rx="15" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/><rect x="642" y="172" width="428" height="28" rx="14" fill="#16a34a" filter="url(#shadow-sm)"/><text x="856.0" y="191" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">非对比正则 (VICReg / Barlow)：作用在列与列之间</text>
+<rect x="682" y="240" width="54" height="206" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.3"/><text x="709" y="274" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#16a34a">c₁</text><line x1="709" y1="294" x2="709" y2="422" stroke="#16a34a" stroke-width="2.0" marker-end="url(#arrow-green)"/><rect x="750" y="240" width="54" height="206" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.3"/><text x="777" y="274" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#16a34a">c₂</text><line x1="777" y1="294" x2="777" y2="422" stroke="#16a34a" stroke-width="2.0" marker-end="url(#arrow-green)"/><rect x="818" y="240" width="54" height="206" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.3"/><text x="845" y="274" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#16a34a">c₃</text><line x1="845" y1="294" x2="845" y2="422" stroke="#16a34a" stroke-width="2.0" marker-end="url(#arrow-green)"/><rect x="886" y="240" width="54" height="206" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.3"/><text x="913" y="274" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#16a34a">c₄</text><line x1="913" y1="294" x2="913" y2="422" stroke="#16a34a" stroke-width="2.0" marker-end="url(#arrow-green)"/><rect x="954" y="240" width="54" height="206" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.3"/><text x="981" y="274" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#16a34a">c…</text><line x1="981" y1="294" x2="981" y2="422" stroke="#16a34a" stroke-width="2.0" marker-end="url(#arrow-green)"/><rect x="1022" y="240" width="54" height="206" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.3"/><text x="1049" y="274" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#16a34a">cd</text><line x1="1049" y1="294" x2="1049" y2="422" stroke="#16a34a" stroke-width="2.0" marker-end="url(#arrow-green)"/>
+<g filter="url(#shadow-sm)">
+<rect x="654" y="492" width="472" height="178" rx="12" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="654" y="492" width="472" height="6" rx="3" fill="#16a34a"/>
+<g transform="translate(668,508) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><line x1="6" y1="21.5" x2="22" y2="21.5" stroke="#16a34a" stroke-width="1.6"/><rect x="7.5" y="14" width="3.5" height="7.5" rx="0.8" fill="#16a34a" opacity="0.45"/><rect x="12.5" y="9.5" width="3.5" height="12" rx="0.8" fill="#16a34a" opacity="0.72"/><rect x="17.5" y="6.5" width="3.5" height="15" rx="0.8" fill="#16a34a"/></g>
+<text x="702" y="524" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#16a34a">计算特征：d×d 协方差矩阵</text>
+<text x="670" y="550.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#16a34a">① 每列方差 ≥ γ（直接防止完全坍塌）</text>
+<text x="670" y="572.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#0d9488">② 不同列正交 / 协方差 → 0（防止维度坍塌）</text>
+<text x="670" y="594.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">• 复杂度 O(Bd²)，随批大小 B 线性扩展</text>
+<text x="670" y="616.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">• 彻底摆脱负样本与超大 batch size 约束</text>
+</g>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第二部分 JEPA 的核心设计 · 第 5 章 避免表征坍塌</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">5-3</text>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+project:
+  type: book
+  output-dir: _book
+
+lang: zh
+
+book:
+  title: "JEPA：在表征空间中预测世界"
+  subtitle: "从理论动机、核心架构到视频世界模型与自主规划"
+  author: "Tiger（许奎）"
+  date: "2026-12-19"
+  repo-url: https://github.com/zsjtiger/jepa-book
+  chapters:
+    - index.qmd
+    - chapters/00_preface.qmd
+    - part: "第一部分 背景与动机"
+      chapters:
+        - chapters/ch01.qmd
+        - chapters/ch02.qmd
+        - chapters/ch03.qmd
+    - part: "第二部分 JEPA 的核心设计"
+      chapters:
+        - chapters/ch04.qmd
+        - chapters/ch05.qmd
+        - chapters/ch06.qmd
+        - chapters/ch07.qmd
+    - part: "第三部分 从图像到视频"
+      chapters:
+        - chapters/ch08.qmd
+        - chapters/ch09.qmd
+        - chapters/ch10.qmd
+    - part: "第四部分 迈向世界模型"
+      chapters:
+        - chapters/ch11.qmd
+        - chapters/ch12.qmd
+        - chapters/ch13.qmd
+    - chapters/14_afterword.qmd
+    - part: "附录"
+      chapters:
+        - chapters/appA.qmd
+        - chapters/appB.qmd
+        - chapters/appC.qmd
+
+format:
+  html:
+    theme: cosmo
+    css: styles/book.css
+    toc: true
+    toc-depth: 3
+    toc-title: 本章目录
+    number-sections: false
+    html-math-method: mathml
+    smooth-scroll: true
+    code-copy: true
+    code-line-numbers: false
+  pdf:
+    pdf-engine: xelatex
+    documentclass: ctexbook
+    classoption:
+      - openany
+    papersize: a4
+    geometry:
+      - top=2.3cm
+      - bottom=2.3cm
+      - left=2.1cm
+      - right=2.1cm
+    toc: true
+    toc-depth: 2
+    number-sections: false
+    colorlinks: true
+    linkcolor: BrandGreen
+    urlcolor: BrandGreen
+    fig-pos: H
+    include-in-header: styles/preamble.tex

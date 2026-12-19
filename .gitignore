@@ -1,0 +1,12 @@
+_book/
+.quarto/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+*.aux
+*.toc
+*.out
+
+/.quarto/
+**/*.quarto_ipynb

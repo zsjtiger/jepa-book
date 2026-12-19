@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="blue-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="purple-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="amber-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/></marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/></marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/></marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 10-3</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#1f2937">冻结视频编码器（ViT-g &gt;1B）的五大通用下游能力</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">统一稠密时空表征只需挂载极轻量探针或对齐头，即可跨分类、预判、定位、问答与控制。</text>
+  </g>
+
+  <g id="diagram-body">
+<rect x="40" y="132" width="1120" height="572" rx="16" fill="#f8fafc" stroke="#d9dee7"/>
+<g filter="url(#shadow-sm)">
+<rect x="260" y="162" width="680" height="92" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="260" y="162" width="680" height="6" rx="3" fill="#16a34a"/>
+<g transform="translate(274,178) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><polygon points="14,5 22,9.5 22,18.5 14,23 6,18.5 6,9.5" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linejoin="round"/><polyline points="6,9.5 14,14 22,9.5" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linejoin="round"/><line x1="14" y1="14" x2="14" y2="23" stroke="#16a34a" stroke-width="1.8"/></g>
+<text x="308" y="194" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#16a34a">冻结视频编码器 f_θ̄（ViT-g，&gt; 1B 参数）</text>
+<text x="276" y="220.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" font-weight="700" fill="#16a34a">输入视频 V  →  输出稠密时空特征 Z : [B, T′, H′, W′, D]</text>
+<text x="276" y="237.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.8" fill="#1f2937">单一骨干无需全参数微调，即可支撑以下五大异构下游任务</text>
+</g>
+<path d="M 600 254 L 600 292 L 164 292 L 164 324" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+<g filter="url(#shadow-sm)">
+<rect x="64" y="332" width="200" height="186" rx="12" fill="#ffffff" stroke="#2563eb" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="64" y="332" width="200" height="6" rx="3" fill="#2563eb"/>
+<g transform="translate(78,348) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#2563eb" fill-opacity="0.11"/><rect x="5" y="8" width="13" height="12" rx="2" fill="none" stroke="#2563eb" stroke-width="1.8"/><polygon points="18,12 23,9 23,19 18,16" fill="#2563eb" opacity="0.3" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/></g>
+<text x="112" y="364" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#2563eb">1. 动作分类</text>
+<text x="80" y="390.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">交叉注意力探针</text>
+<text x="80" y="412.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">(Attentive Probe)</text>
+</g>
+<line x1="164" y1="518" x2="164" y2="558" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+<rect x="72" y="566" width="184" height="42" rx="21.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/><text x="164.0" y="591.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#2563eb">SSv2: 77.3%</text>
+<path d="M 600 254 L 600 292 L 382 292 L 382 324" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+<g filter="url(#shadow-sm)">
+<rect x="282" y="332" width="200" height="186" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="282" y="332" width="200" height="6" rx="3" fill="#7c3aed"/>
+<g transform="translate(296,348) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#7c3aed" fill-opacity="0.11"/><circle cx="14" cy="14" r="8.5" fill="none" stroke="#7c3aed" stroke-width="1.8"/><polyline points="14,9 14,14 18,16.5" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="330" y="364" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#7c3aed">2. 动作预判</text>
+<text x="298" y="390.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">编码器 + 预测器</text>
+<text x="298" y="412.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">推演未来表征</text>
+</g>
+<line x1="382" y1="518" x2="382" y2="558" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrow-purple)"/>
+<rect x="290" y="566" width="184" height="42" rx="21.0" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1"/><text x="382.0" y="591.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#7c3aed">EK-100: 39.7 R@5</text>
+<path d="M 600 254 L 600 292 L 600 292 L 600 324" fill="none" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+<g filter="url(#shadow-sm)">
+<rect x="500" y="332" width="200" height="186" rx="12" fill="#ffffff" stroke="#0d9488" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="500" y="332" width="200" height="6" rx="3" fill="#0d9488"/>
+<g transform="translate(514,348) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#0d9488" fill-opacity="0.11"/><circle cx="14" cy="14" r="8" fill="none" stroke="#0d9488" stroke-width="1.8"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="#0d9488" stroke-width="1.3" opacity="0.6"/><circle cx="14" cy="14" r="2.2" fill="#0d9488"/></g>
+<text x="548" y="364" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#0d9488">3. 时空定位</text>
+<text x="516" y="390.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">3D RoI Align</text>
+<text x="516" y="412.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">+ 框内分类</text>
+</g>
+<line x1="600" y1="518" x2="600" y2="558" stroke="#0d9488" stroke-width="2.4" marker-end="url(#arrow-teal)"/>
+<rect x="508" y="566" width="184" height="42" rx="21.0" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/><text x="600.0" y="591.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#0d9488">AVA: 动作框 mAP</text>
+<path d="M 600 254 L 600 292 L 818 292 L 818 324" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+<g filter="url(#shadow-sm)">
+<rect x="718" y="332" width="200" height="186" rx="12" fill="#ffffff" stroke="#d97706" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="718" y="332" width="200" height="6" rx="3" fill="#d97706"/>
+<g transform="translate(732,348) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#d97706" fill-opacity="0.11"/><path d="M13 6 C9.5 6 7 8.3 7 11.2 C5.6 12 5 13.7 5.8 15.2 C5.5 17.5 7 19.6 9.2 20 C10 21.4 11.4 22 13 22 Z" fill="#d97706" opacity="0.2" stroke="#d97706" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 6 C18.5 6 21 8.3 21 11.2 C22.4 12 23 13.7 22.2 15.2 C22.5 17.5 21 19.6 18.8 20 C18 21.4 16.6 22 15 22 Z" fill="none" stroke="#d97706" stroke-width="1.6" stroke-linejoin="round"/></g>
+<text x="766" y="364" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#d97706">4. 视频问答</text>
+<text x="734" y="390.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">MLP / Q-Former</text>
+<text x="734" y="412.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">对齐 8B LLM</text>
+</g>
+<line x1="818" y1="518" x2="818" y2="558" stroke="#d97706" stroke-width="2.4" marker-end="url(#arrow-amber)"/>
+<rect x="726" y="566" width="184" height="42" rx="21.0" fill="#fffbeb" stroke="#d97706" stroke-width="1"/><text x="818.0" y="591.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#d97706">PerceptionTest: 84.0%</text>
+<path d="M 600 254 L 600 292 L 1036 292 L 1036 324" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+<g filter="url(#shadow-sm)">
+<rect x="936" y="332" width="200" height="186" rx="12" fill="#ffffff" stroke="#16a34a" stroke-opacity="0.7" stroke-width="1.3"/>
+<rect x="936" y="332" width="200" height="6" rx="3" fill="#16a34a"/>
+<g transform="translate(950,348) scale(0.929)"><rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.11"/><rect x="6.5" y="9" width="15" height="12" rx="3" fill="none" stroke="#16a34a" stroke-width="1.8"/><circle cx="11" cy="14.5" r="1.6" fill="#16a34a"/><circle cx="17" cy="14.5" r="1.6" fill="#16a34a"/><line x1="14" y1="5" x2="14" y2="9" stroke="#16a34a" stroke-width="1.8"/><circle cx="14" cy="4.8" r="1.5" fill="#16a34a"/><line x1="10.5" y1="18" x2="17.5" y2="18" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round"/></g>
+<text x="984" y="364" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#16a34a">5. 具身控制</text>
+<text x="952" y="390.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">动作条件预测器</text>
+<text x="952" y="412.0" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#1f2937">+ 潜空间 MPC</text>
+</g>
+<line x1="1036" y1="518" x2="1036" y2="558" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+<rect x="944" y="566" width="184" height="42" rx="21.0" fill="#f0fdf4" stroke="#16a34a" stroke-width="1"/><text x="1036.0" y="591.0" text-anchor="middle" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#16a34a">见第 11 章</text>
+  </g>
+
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第三部分 从图像到视频 · 第 10 章 更大规模的视频世界模型</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">10-3</text>
+  </g>
+</svg>

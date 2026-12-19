@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sm" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fcfdff"/>
+    </linearGradient>
+    <linearGradient id="manifold-ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="jepa-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <pattern id="subtle-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.55"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Page Background -->
+  <rect width="1200" height="800" fill="url(#bg-grad)"/>
+
+  <!-- Top accent line -->
+  <rect x="40" y="28" width="28" height="4" rx="2" fill="#1E7A55"/>
+
+  <!-- Caption Block -->
+  <g id="caption-block">
+    <text x="76" y="34" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1E7A55">图 1-1</text>
+    <text x="40" y="68" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="23" font-weight="700" fill="#1f2937">高维像素环境空间与自然语义流形的投影对比</text>
+    <text x="40" y="93" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" fill="#64748b">自然图像聚集于极低维流形 M；像素模型被迫拟合高维法向扰动，JEPA 编码器将其投影丢弃。</text>
+  </g>
+
+  <!-- Footer -->
+  <g id="footer">
+    <line x1="40" y1="748" x2="1160" y2="748" stroke="#d9dee7" stroke-width="1"/>
+    <text x="40" y="772" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">第一部分 背景与动机 · 第 1 章 为什么要在像素之外预测</text>
+    <text x="1160" y="772" text-anchor="end" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">1-1</text>
+  </g>
+
+  <!-- Left Panel: Ambient Pixel Space -->
+  <g id="panel-ambient-space">
+    <rect x="40" y="132" width="695" height="584" rx="16" fill="#f8fafc" stroke="#d9dee7" stroke-width="1.5"/>
+    <rect x="41" y="133" width="693" height="582" rx="15" fill="url(#subtle-dots)" opacity="0.65"/>
+
+    <!-- Top Pill -->
+    <rect x="207" y="117" width="360" height="30" rx="15" fill="#2563eb" filter="url(#shadow-sm)"/>
+    <text x="235" y="137" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#ffffff">高维像素环境空间 ℝ<tspan dy="-4" font-size="9">D</tspan><tspan dy="4">&#8203;</tspan> ( D ≈ 10<tspan dy="-4" font-size="9">5</tspan><tspan dy="4">&#8203;</tspan> ~ 10<tspan dy="-4" font-size="9">9</tspan><tspan dy="4">&#8203;</tspan> )</text>
+
+    <!-- Manifold Ribbon & Curve -->
+    <path d="M 85 520 C 175 375, 315 340, 435 425 C 530 492, 625 435, 690 315"
+          fill="none" stroke="url(#manifold-ribbon)" stroke-width="64" stroke-linecap="round"/>
+    <path d="M 85 520 C 175 375, 315 340, 435 425 C 530 492, 625 435, 690 315"
+          fill="none" stroke="#2563eb" stroke-width="3"/>
+
+    <!-- Orthogonal normal axis guide line (downward subtle) -->
+    <line x1="365" y1="388" x2="365" y2="452" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.45"/>
+
+    <!-- Noisy sample cloud around normal direction -->
+    <g id="normal-noise-dots" fill="#dc2626">
+      <circle cx="352" cy="316" r="3.5" opacity="0.5"/>
+      <circle cx="378" cy="300" r="3.2" opacity="0.45"/>
+      <circle cx="357" cy="280" r="3.0" opacity="0.4"/>
+      <circle cx="374" cy="264" r="3.2" opacity="0.38"/>
+      <circle cx="354" cy="346" r="3.0" opacity="0.55"/>
+      <circle cx="379" cy="330" r="3.3" opacity="0.5"/>
+      <circle cx="351" cy="418" r="2.8" opacity="0.35"/>
+      <circle cx="379" cy="432" r="2.8" opacity="0.3"/>
+    </g>
+
+    <!-- Tangent line guide (subtle) -->
+    <line x1="312" y1="366" x2="462" y2="429" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.5"/>
+
+    <!-- Right-angle orthogonal marker -->
+    <path d="M 365 372 L 379 378 L 379 394" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+
+    <!-- Normal perturbation vector (Red dashed arrow) -->
+    <line x1="365" y1="388" x2="365" y2="232" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arrow-red)"/>
+
+    <!-- Tangent semantic change vector (Green solid arrow) -->
+    <path d="M 365 388 C 412 407, 452 426, 496 440" fill="none" stroke="#16a34a" stroke-width="3.2" marker-end="url(#arrow-green)"/>
+
+    <!-- Sample point x -->
+    <circle cx="365" cy="388" r="9.5" fill="#1f2937" stroke="#ffffff" stroke-width="3"/>
+    <rect x="380" y="346" width="68" height="24" rx="6" fill="#ffffff" stroke="#d9dee7" stroke-width="1"/>
+    <text x="391" y="363" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="14" font-weight="700" fill="#1f2937">x ∈ M</text>
+
+    <!-- Small tangent sample point x' -->
+    <circle cx="502" cy="442" r="6" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+    <text x="514" y="446" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="13" font-weight="700" fill="#16a34a">x′</text>
+
+    <!-- Manifold Label -->
+    <rect x="76" y="544" width="236" height="58" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#2563eb" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="92" y="568" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#2563eb">自然语义流形 M</text>
+    <text x="92" y="590" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12" fill="#64748b">内在维数 d<tspan dy="3" font-size="9">int</tspan><tspan dy="-3">&#8203;</tspan> ≪ D（仅数十至数百维）</text>
+
+    <!-- Card: Normal perturbation -->
+    <g id="card-normal-noise" filter="url(#shadow-sm)">
+      <rect x="72" y="172" width="268" height="88" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.4"/>
+      <g transform="translate(88,183) scale(1.000)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#dc2626" fill-opacity="0.12"/>
+      <path d="M 4 14 L 7.5 6.5 L 11.5 21 L 15.5 6 L 19.5 21.5 L 24 14" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+      <text x="124" y="201" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#dc2626">法向扰动 N<tspan dy="3" font-size="9">x</tspan><tspan dy="-3">&#8203;</tspan> M</text>
+      <text x="88" y="226" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">像素噪声 / 树叶抖动 / 光照微变</text>
+      <text x="88" y="246" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#64748b">维数：D − d<tspan dy="3" font-size="9">int</tspan><tspan dy="-3">&#8203;</tspan>（高熵不可预测）</text>
+    </g>
+
+    <!-- Card: Tangent change -->
+    <g id="card-tangent-change" filter="url(#shadow-sm)">
+      <rect x="424" y="490" width="280" height="88" rx="12" fill="#ffffff" stroke="#16a34a" stroke-width="1.4"/>
+      <g transform="translate(440,501) scale(1.000)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#16a34a" fill-opacity="0.12"/>
+      <path d="M 5 21 C 9 11, 16 8, 22.5 7.5" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 18.5 4.8 L 22.8 7.5 L 19.2 11" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="9.5" cy="14" r="2.6" fill="#16a34a"/>
+    </g>
+      <text x="476" y="519" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#16a34a">切向变化 T<tspan dy="3" font-size="9">x</tspan><tspan dy="-3">&#8203;</tspan> M</text>
+      <text x="440" y="544" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#1f2937">物体移动 / 姿态旋转 / 类别演化</text>
+      <text x="440" y="564" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="11.5" fill="#64748b">维数：d<tspan dy="3" font-size="9">int</tspan><tspan dy="-3">&#8203;</tspan>（物理语义主干）</text>
+    </g>
+
+    <!-- Bottom Warning Callout -->
+    <g id="card-pixel-gen-warning" filter="url(#shadow-sm)">
+      <rect x="68" y="622" width="638" height="72" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+      <circle cx="99" cy="658" r="14" fill="#d97706"/>
+      <text x="99" y="663" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="15" font-weight="700" fill="#ffffff">!</text>
+      <text x="126" y="650" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13.5" font-weight="700" fill="#1f2937">像素生成模型代价：必须对全部 D 维归一化（ ∫ p<tspan dy="3" font-size="9">θ</tspan><tspan dy="-3">&#8203;</tspan>(x) dx = 1 ）</text>
+      <text x="126" y="673" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12" fill="#64748b">绝大部分参数容量与梯度被消耗在拟合 D − d<tspan dy="3" font-size="9">int</tspan><tspan dy="-3">&#8203;</tspan> 维的法向高频噪声上</text>
+    </g>
+  </g>
+
+  <!-- Projection Bridge: JEPA Encoder -->
+  <g id="edge-jepa-encoder">
+    <!-- Multiple noisy trajectories converging into encoder -->
+    <path d="M 690 315 C 736 300, 770 300, 828 300" fill="none" stroke="#0d9488" stroke-width="3.2" marker-end="url(#arrow-teal)"/>
+    <path d="M 692 276 C 728 286, 760 294, 800 298" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.6"/>
+    <path d="M 692 354 C 728 338, 760 312, 800 303" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.6"/>
+    <rect x="706" y="246" width="128" height="36" rx="9" fill="#0d9488" filter="url(#shadow-sm)"/>
+    <text x="720" y="269" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#ffffff">JEPA 编码器 E<tspan dy="3" font-size="9">θ</tspan><tspan dy="-3">&#8203;</tspan></text>
+    <text x="770" y="328" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="11" fill="#64748b">投影过滤法向</text>
+  </g>
+
+  <!-- Right Panel: JEPA Representation Space -->
+  <g id="panel-jepa-space">
+    <rect x="836" y="132" width="324" height="584" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+
+    <!-- Top Pill -->
+    <rect x="883" y="117" width="230" height="30" rx="15" fill="#0d9488" filter="url(#shadow-sm)"/>
+    <text x="907" y="137" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#ffffff">抽象表征空间 ℝ<tspan dy="-4" font-size="9">d</tspan><tspan dy="4">&#8203;</tspan> ( d ≪ D )</text>
+
+    <!-- Latent Coordinate System Card -->
+    <g filter="url(#shadow-sm)">
+      <rect x="866" y="176" width="264" height="256" rx="14" fill="#ffffff" stroke="#d9dee7" stroke-width="1"/>
+      <g transform="translate(884,190) scale(1.000)">
+      <rect x="0" y="0" width="28" height="28" rx="7" fill="#0d9488" fill-opacity="0.12"/>
+      <circle cx="8.5" cy="19.5" r="2.5" fill="#0d9488"/>
+      <circle cx="19.5" cy="8.5" r="2.5" fill="#0d9488"/>
+      <circle cx="19.5" cy="19.5" r="2" fill="#0d9488" fill-opacity="0.4"/>
+      <circle cx="8.5" cy="8.5" r="2" fill="#0d9488" fill-opacity="0.4"/>
+      <line x1="10.5" y1="17.5" x2="17.5" y2="10.5" stroke="#0d9488" stroke-width="2" stroke-linecap="round"/>
+    </g>
+      <text x="922" y="210" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#1f2937">紧致流形坐标表征</text>
+      <text x="932" y="236" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="13.5" font-weight="700" fill="#0d9488">s<tspan dy="3" font-size="9">x</tspan><tspan dy="-3">&#8203;</tspan> = E<tspan dy="3" font-size="9">θ</tspan><tspan dy="-3">&#8203;</tspan>(x) ∈ ℝ<tspan dy="-4" font-size="9">d</tspan><tspan dy="4">&#8203;</tspan></text>
+
+      <!-- Mini Coordinate Axes + Grid -->
+      <g stroke="#e2e8f0" stroke-width="1">
+        <line x1="900" y1="274" x2="1096" y2="274"/>
+        <line x1="900" y1="312" x2="1096" y2="312"/>
+        <line x1="900" y1="350" x2="1096" y2="350"/>
+        <line x1="938" y1="258" x2="938" y2="388"/>
+        <line x1="998" y1="258" x2="998" y2="388"/>
+        <line x1="1058" y1="258" x2="1058" y2="388"/>
+      </g>
+      <line x1="900" y1="388" x2="1102" y2="388" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrow-slate)"/>
+      <line x1="900" y1="388" x2="900" y2="254" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrow-slate)"/>
+
+      <!-- Collapsed halo around s_x -->
+      <circle cx="932" cy="358" r="16" fill="#2563eb" fill-opacity="0.12" stroke="#2563eb" stroke-dasharray="3 2" stroke-width="1"/>
+      <text x="954" y="376" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="10.5" fill="#64748b">噪声折叠于同一点</text>
+
+      <!-- Latent Semantic Trajectory -->
+      <line x1="932" y1="358" x2="1068" y2="288" stroke="#16a34a" stroke-width="3" marker-end="url(#arrow-green)"/>
+      <circle cx="932" cy="358" r="7.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+      <text x="920" y="343" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="13.5" font-weight="700" fill="#2563eb">s<tspan dy="3" font-size="9">x</tspan><tspan dy="-3">&#8203;</tspan></text>
+      <circle cx="1074" cy="285" r="7.5" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+      <text x="1068" y="271" font-family="'STIXGeneral', 'Arial Unicode MS', serif" font-size="13.5" font-weight="700" fill="#16a34a">s<tspan dy="3" font-size="9">y</tspan><tspan dy="-3">&#8203;</tspan></text>
+
+      <text x="998" y="416" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12" fill="#64748b">仅保留切向语义与物理动力学</text>
+    </g>
+
+    <!-- Benefits Card -->
+    <g filter="url(#shadow-sm)">
+      <rect x="866" y="456" width="264" height="238" rx="14" fill="#ffffff" stroke="#16a34a" stroke-width="1.4"/>
+      <circle cx="894" cy="488" r="11" fill="#16a34a"/>
+      <path d="M 889 488 L 893 492 L 900 484" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      <text x="914" y="493" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="14" font-weight="700" fill="#16a34a">投影丢弃法向噪声</text>
+      <g fill="#16a34a">
+        <circle cx="888" cy="524" r="2.6"/>
+        <circle cx="888" cy="554" r="2.6"/>
+        <circle cx="888" cy="584" r="2.6"/>
+        <circle cx="888" cy="614" r="2.6"/>
+      </g>
+      <text x="900" y="528" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12.5" fill="#1f2937">消除传感器噪声与背景抖动</text>
+      <text x="900" y="558" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12.5" fill="#1f2937">避免高维空间测度集中效应</text>
+      <text x="900" y="588" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12.5" fill="#1f2937">欧氏距离对齐高层语义相似性</text>
+      <text x="900" y="618" font-family="'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif" font-size="12.5" fill="#1f2937">支持轻量级潜空间前向推演</text>
+      <rect x="886" y="639" width="224" height="36" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-opacity="0.35" stroke-width="1"/>
+      <text x="920" y="662" font-family="'Arial Unicode MS', 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#16a34a">算力聚焦于 d<tspan dy="3" font-size="9">int</tspan><tspan dy="-3">&#8203;</tspan> 维世界规律</text>
+    </g>
+  </g>
+</svg>
