@@ -4,8 +4,6 @@
 ## 《JEPA：在表征空间中预测世界》
 
 本书系统阐述联合嵌入预测架构（Joint-Embedding Predictive Architecture，JEPA）的理论基础、核心设计、图像与视频规模化实践，以及通往自主世界模型与具身规划的技术路线。
-
-全书共 **4 大部分、13 章、3 个附录**，内含 **48 幅可编辑矢量示意图（SVG）与高清预览图（PNG）**，支持 HTML（离线 MathML 公式渲染）与 PDF（XeLaTeX + `ctexbook`）双格式一键排版构建。
 :::
 
 ## 全书章节结构
