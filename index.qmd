@@ -1,5 +1,9 @@
 # 封面与全书导览 {.unnumbered}
 
+::: {.content-visible when-format="html"}
+![](figures/cover.png){fig-alt="《JEPA：在表征空间中预测世界》封面" style="max-width: 460px; margin: 1.2rem auto 2rem auto; display: block; border-radius: 14px; box-shadow: 0 18px 40px rgba(11, 21, 35, 0.24); border: none;"}
+:::
+
 ::: {.callout-note appearance="simple"}
 ## 《JEPA：在表征空间中预测世界》
 

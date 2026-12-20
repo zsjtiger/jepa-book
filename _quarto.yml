@@ -9,6 +9,7 @@ book:
   subtitle: "从理论动机、核心架构到视频世界模型与自主规划"
   author: "Tiger（许奎）"
   date: "2026-12-19"
+  cover-image: figures/cover.png
   repo-url: https://github.com/zsjtiger/jepa-book
   site-url: https://zsjtiger.github.io/jepa-book
   chapters:
